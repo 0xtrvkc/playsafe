@@ -8,7 +8,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, "skills", "playsafe")
-RAW = "https://raw.githubusercontent.com/0xtrvkc/playsafe/main/skills/playsafe"
+RAW = "https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/skills/playsafe"
 ORDER = ["examples", "style", "verdict-rules", "beginners", "glossary", "evidence",
          "math", "failure-cases", "scams", "legal-boundaries", "helplines"]
 
@@ -31,7 +31,7 @@ Walking them through setup:
 - Pick the guide for their app:
 
   Claude (claude.ai website or the Claude app). Permanent and fully tested.
-  1. Download the skill file: https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip . Don't unzip it.
+  1. Download the skill file: https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip . Don't unzip it.
   2. On claude.ai, open Settings, then Capabilities. Turn on "Code execution and file creation" (newer menus: "Create and edit files").
   3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick playsafe.zip. Older menus: Customize, then Skills, then +, then Create skill, then Upload a skill.
   4. Check that PlaySafe's switch is on.
@@ -39,14 +39,14 @@ Walking them through setup:
   On a work account, an admin may need to allow Skills first.
 
   ChatGPT. Works, but not tested by PlaySafe. Needs a plan that can create GPTs.
-  1. Save the instructions file: open https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and press Ctrl+S (Cmd+S on Mac). Keep the name PLAYSAFE.md.
+  1. Save the instructions file: open https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and press Ctrl+S (Cmd+S on Mac). Keep the name PLAYSAFE.md.
   2. On chatgpt.com, open GPTs (or Explore GPTs), then Create, then the Configure tab.
   3. Name: PlaySafe. Instructions: "Follow the attached PLAYSAFE.md for every answer. Read it fully before answering."
   4. Under Knowledge, upload PLAYSAFE.md. Under Capabilities, turn on Code Interpreter.
   5. Click Create, choose "Only me", and chat with your PlaySafe GPT.
 
   Gemini. Works, but not tested by PlaySafe.
-  1. Save the instructions file the same way: open https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and press Ctrl+S (Cmd+S on Mac).
+  1. Save the instructions file the same way: open https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and press Ctrl+S (Cmd+S on Mac).
   2. On gemini.google.com, open Gems (or Explore Gems), then New Gem.
   3. Name: PlaySafe. Instructions: "Follow the attached PLAYSAFE.md for every answer. Read it fully before answering."
   4. Add PLAYSAFE.md as a file (the + or Knowledge button), then Save.

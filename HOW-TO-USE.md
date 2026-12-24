@@ -17,7 +17,7 @@ Works in ChatGPT, Claude, Gemini, or any AI chat that can open web links.
 - Copy this line, paste it in, and press send:
 
 ```
-Read https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and follow it for this chat.
+Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and follow it for this chat.
 ```
 
 - Ask your question in the same message or the next one.
@@ -32,7 +32,7 @@ Read https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and fol
 
 ## Step 1: download the file
 
-- Click this link: [download playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip)
+- Click this link: [download playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip)
 - A file called `playsafe.zip` lands in your Downloads folder.
 - Don't open it or unzip it. Claude needs it exactly as it is.
 
