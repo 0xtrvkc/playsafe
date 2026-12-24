@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Risk calculators for the trading-risk-guard skill.
+"""Risk calculators for the playsafe skill.
 
 Standard library only, so it runs on claude.ai, the API and Claude Code.
 Every number the skill shows should come from here or from a cited reference.

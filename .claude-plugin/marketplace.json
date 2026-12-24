@@ -1,10 +1,10 @@
 {
-  "name": "trading-risk-guard",
-  "description": "Marketplace for the trading-risk-guard skill.",
-  "owner": { "name": "trading-risk-guard contributors" },
+  "name": "playsafe",
+  "description": "Marketplace for the playsafe skill.",
+  "owner": { "name": "playsafe contributors" },
   "plugins": [
     {
-      "name": "trading-risk-guard",
+      "name": "playsafe",
       "source": "./",
       "description": "Beginner-first trading risk checks. Helps people avoid or limit losses. Never gives buy or sell calls."
     }

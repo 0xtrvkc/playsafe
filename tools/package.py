@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build dist/trading-risk-guard.zip for uploading to claude.ai (Customize > Skills).
+"""Build dist/playsafe.zip for uploading to claude.ai (Customize > Skills).
 
 The zip holds the skill folder at its root, as claude.ai expects.
 Usage: python3 tools/package.py
@@ -8,13 +8,13 @@ import os
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKILL = os.path.join(ROOT, "skills", "trading-risk-guard")
+SKILL = os.path.join(ROOT, "skills", "playsafe")
 DIST = os.path.join(ROOT, "dist")
 
 
 def main():
     os.makedirs(DIST, exist_ok=True)
-    out = os.path.join(DIST, "trading-risk-guard.zip")
+    out = os.path.join(DIST, "playsafe.zip")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for dirpath, dirs, files in os.walk(SKILL):
             dirs[:] = [d for d in dirs if d != "__pycache__"]
@@ -22,7 +22,7 @@ def main():
                 if f.endswith(".pyc"):
                     continue
                 full = os.path.join(dirpath, f)
-                z.write(full, os.path.join("trading-risk-guard", os.path.relpath(full, SKILL)))
+                z.write(full, os.path.join("playsafe", os.path.relpath(full, SKILL)))
     print(out)
 
 

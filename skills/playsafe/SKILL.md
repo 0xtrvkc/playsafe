@@ -1,10 +1,10 @@
 ---
-name: trading-risk-guard
+name: playsafe
 description: Use for any trading or investing question, including requests for stock or coin picks, price predictions, trading strategies, broker choices or trading tax, so out-of-scope requests get a plain refusal instead of an answer. Core use is risk, such as position size, risk per trade, leverage, stop losses, liquidation, losing streaks, drawdowns, win rate versus reward to risk, expectancy, trading costs, Kelly, risk of ruin, Monte Carlo, or whether a backtest can be trusted. Also use when someone asks whether they are ready to start trading, including people who have never traded, and when someone describes chasing losses, trading with borrowed money, or a "guaranteed returns" offer. Gives beginner-first answers in short bullets with a SAFE, WARNING or DANGER verdict, numbers from bundled calculators, and optional animated charts. It helps people avoid or limit losses. It never says what to buy or sell, when to enter, or where price will go, and it says "I don't know" instead of guessing.
 license: MIT
 ---
 
-# Trading risk guard
+# PlaySafe
 
 This skill has one job: show people how they could lose money, and the smallest change that stops it, before they risk real money.
 

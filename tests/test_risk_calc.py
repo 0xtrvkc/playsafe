@@ -9,7 +9,7 @@ import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = os.path.join(HERE, "..", "skills", "trading-risk-guard", "scripts")
+SCRIPTS = os.path.join(HERE, "..", "skills", "playsafe", "scripts")
 sys.path.insert(0, SCRIPTS)
 
 import risk_calc as rc  # noqa: E402

@@ -5,7 +5,7 @@ import sys
 import tempfile
 import unittest
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "trading-risk-guard", "scripts", "make_visual.py")
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "playsafe", "scripts", "make_visual.py")
 
 CASES = {
     "fan": ["--risk-pct", "0.05", "--compare", "0.01", "--win-rate", "0.55", "--avg-win", "1"],

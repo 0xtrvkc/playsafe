@@ -1,4 +1,4 @@
-# trading-risk-guard
+# PlaySafe
 
 A Claude skill that shows you how you could lose money trading, and the smallest change that stops it, before you risk real money.
 
@@ -76,40 +76,39 @@ When a picture helps a decision, the skill builds one as a single HTML file with
 
 ## Install
 
-Replace `OWNER` with the GitHub account that hosts this repo.
 
 **Claude Code (plugin marketplace)**
 
 ```bash
-claude plugin marketplace add OWNER/trading-risk-guard
+claude plugin marketplace add 0xtrvkc/playsafe
 ```
 
 ```bash
-claude plugin install trading-risk-guard@trading-risk-guard
+claude plugin install playsafe@playsafe
 ```
 
-Or inside a session: `/plugin marketplace add OWNER/trading-risk-guard`, then `/plugin install trading-risk-guard@trading-risk-guard`.
+Or inside a session: `/plugin marketplace add 0xtrvkc/playsafe`, then `/plugin install playsafe@playsafe`.
 
 **Claude Code (manual)**
 
 ```bash
-git clone https://github.com/OWNER/trading-risk-guard.git
+git clone https://github.com/0xtrvkc/playsafe.git
 ```
 
 ```bash
-cp -r trading-risk-guard/skills/trading-risk-guard ~/.claude/skills/
+cp -r playsafe/skills/playsafe ~/.claude/skills/
 ```
 
 **claude.ai**
 
-- Download `trading-risk-guard.zip` from the Releases page, or build it with `python3 tools/package.py`.
+- Download `playsafe.zip` from the Releases page, or build it with `python3 tools/package.py`.
 - Go to Customize, then Skills, and upload the zip.
 - Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
 
 **Other agents (skills.sh)**
 
 ```bash
-npx skills add https://github.com/OWNER/trading-risk-guard --skill trading-risk-guard
+npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
 ```
 
 Then just ask, for example: "I risk 3% per trade and win 45% at 2:1. Is that ok?"
@@ -117,7 +116,7 @@ Then just ask, for example: "I risk 3% per trade and win 45% at 2:1. Is that ok?
 ## How it is built
 
 ```
-skills/trading-risk-guard/
+skills/playsafe/
   SKILL.md                 scope, answer shape, honesty and harm rules
   references/              evidence, math, verdict rules, style, glossary, helplines, ...
   scripts/risk_calc.py     calculators (standard library only)

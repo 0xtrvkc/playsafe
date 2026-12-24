@@ -1,9 +1,9 @@
 {
-  "name": "trading-risk-guard",
+  "name": "playsafe",
   "description": "Beginner-first trading risk checks: position size, leverage, losing streaks, costs and backtest trust. Helps people avoid or limit losses. Never gives buy or sell calls.",
   "version": "0.1.0",
   "author": {
-    "name": "trading-risk-guard contributors"
+    "name": "playsafe contributors"
   },
   "license": "MIT",
   "keywords": [

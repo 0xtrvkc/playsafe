@@ -64,7 +64,7 @@ def check(text, is_answer=True):
 
 def main(argv):
     if argv and argv[0] == "--refs":
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "trading-risk-guard")
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "playsafe")
         bad = 0
         for dirpath, _, files in os.walk(root):
             for f in files:

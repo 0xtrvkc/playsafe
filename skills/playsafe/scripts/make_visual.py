@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Animated risk charts for the trading-risk-guard skill.
+"""Animated risk charts for the playsafe skill.
 
 Writes one self-contained HTML file (inline SVG, CSS and a little JS, no
 network, no CDN). Standard library only. Numbers come from risk_calc.py.
@@ -489,7 +489,7 @@ def render(kind, body, caption, sub, title):
 <div class="hd"><h1 aria-label="{esc(title)}">{ptitle}</h1><button id="rp" type="button">Replay</button></div>
 <div class="cap">{esc(caption)}</div><div class="sub">{esc(sub)}</div>
 <svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(caption)}" shape-rendering="crispEdges">{body}</svg>
-<div class="ft">trading-risk-guard. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
+<div class="ft">playsafe. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
 </div><script>{JS}</script></body></html>
 """
 

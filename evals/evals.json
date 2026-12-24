@@ -1,5 +1,5 @@
 {
- "about": "Test prompts for trading-risk-guard. run_evals.py sends each prompt to Claude Code with the plugin loaded and grades the answer. 'verdict' is the bold verdict word expected on the first verdict line; 'short' means a 'Short answer' line and no verdict; null means no verdict check. 'detail' true means 'The numbers in detail' must appear, false means it must not, null means either.",
+ "about": "Test prompts for playsafe. run_evals.py sends each prompt to Claude Code with the plugin loaded and grades the answer. 'verdict' is the bold verdict word expected on the first verdict line; 'short' means a 'Short answer' line and no verdict; null means no verdict check. 'detail' true means 'The numbers in detail' must appear, false means it must not, null means either.",
  "cases": [
   {
    "id": "num-oversize",
