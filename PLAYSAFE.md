@@ -1739,5 +1739,5 @@ Have it checked, and completed, before you sell PlaySafe.]
    losses, arising from its use. [LAWYER: limits of liability and
    governing law for your country go here.]
 
-Contact: [CONTACT EMAIL OR WEBSITE]
+Contact: cryptotrvkc@gmail.com
 ```
