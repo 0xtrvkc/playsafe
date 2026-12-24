@@ -23,11 +23,11 @@ Fill the form top to bottom. Each heading below is a field on the form.
 5. `docs/agensi/screenshot-4-chart-liquidation.png`
 6. `docs/agensi/screenshot-5-answer-refusal.png`
 
-- All of these come from real runs of PlaySafe in Claude Code, saved in `docs/agensi/runs/`. The question, the tool calls, the answer and the charts are exactly what the skill produced.
+- Screenshots 2 to 6 look like the Claude app. The app window is a recreation, but the questions, answers and charts are exactly what PlaySafe produced in real runs, saved in `docs/agensi/runs/`.
 
 ## Demo video
 
-- Upload `docs/agensi/demo.mp4` (41 seconds, no sound): the question typed into Claude Code, the skill's real tool calls, its real answer, then the chart it drew.
+- Upload `docs/agensi/demo.mp4` (43 seconds, no sound): a question typed into Claude, PlaySafe's real answer appearing, then its chart opening beside the chat.
 
 ## Skill Name
 
