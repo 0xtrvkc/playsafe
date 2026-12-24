@@ -6,7 +6,14 @@ A Claude skill that shows you how you could lose money trading, and the smallest
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 
-**Not a coder? Start with [HOW-TO-USE.md](HOW-TO-USE.md).**
+## Quick start (no coding)
+
+1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip). Don't unzip it.
+2. On claude.ai, open Settings, turn on Code execution, then upload the zip under Skills.
+3. Start a new chat and ask a trading question, for example "What is leverage?"
+
+- Stuck, or want to know what the answers mean? Read the full guide, [HOW-TO-USE.md](HOW-TO-USE.md).
+- Using Claude Code instead? See [Install](#install).
 
 ## Why this exists
 
