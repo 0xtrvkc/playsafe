@@ -20,8 +20,9 @@ Works in ChatGPT, Claude, Gemini, or any AI chat that can open web links.
 Read https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and follow it for this chat.
 ```
 
-- The AI replies "PlaySafe is on". Now ask your question.
-- It lasts only for that chat. In a new chat, paste the line again.
+- Ask your question in the same message or the next one.
+- The AI then offers to set it up for good. Say which app you use, and it guides you one step at a time.
+- Until then, it lasts only for that chat.
 - If the AI says it can't open links, use the steps below instead. They install PlaySafe in Claude for good.
 
 ## What you need
