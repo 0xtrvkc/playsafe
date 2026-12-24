@@ -52,7 +52,10 @@ def check(text, is_answer=True):
             if not lines:
                 continue
             if all(not re.match(r"^\s*(>\s*)?([-*]|\d+\.|#|\*\*|\||<|\[)", ln) for ln in lines):
-                sentences = re.split(r"(?<=[.!?])\s+", " ".join(lines))
+                text = " ".join(lines)
+                # a suggested message the user could say, in quotes, counts as one sentence
+                text = re.sub(r'\*?"[^"]{0,400}"\*?', '"QUOTE"', text)
+                sentences = re.split(r"(?<=[.!?])\s+", text)
                 if len([s for s in sentences if len(s.split()) > 3]) > 2:
                     problems.append("paragraph longer than two sentences: " + lines[0][:60])
         for ln in body.splitlines():

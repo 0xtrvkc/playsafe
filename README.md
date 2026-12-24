@@ -2,7 +2,7 @@
 
 A Claude skill that shows you how you could lose money trading, and the smallest change that stops it, before you risk real money.
 
-- It answers in plain words first, with the math underneath for anyone who wants it.
+- It explains things so simply a five-year-old could follow (marbles, piggy banks, sandcastles), with the real math underneath for anyone who wants it.
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 
@@ -59,7 +59,7 @@ Other trading skills help people find an edge. This one is only about not blowin
 
 The rules behind every answer:
 - A bold verdict, **SAFE**, **WARNING** or **DANGER**, when you give numbers. "Short answer" for concept questions.
-- Short bullets, plain words, your own numbers. No emojis.
+- Short bullets, tiny words, everyday pictures, and your own numbers. No emojis.
 - "The numbers in detail" only when calculations ran or you ask why.
 - Every number comes from a tested calculator or a cited source.
 
