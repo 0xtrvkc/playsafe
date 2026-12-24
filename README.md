@@ -193,6 +193,15 @@ python3 evals/run_evals.py
 3. Commit, push, and wait for the checks on GitHub to pass.
 4. Run `git push origin main:stable`.
 5. Send buyers `dist/playsafe-for-buyers.zip`. It holds the skill zip, PLAYSAFE.md, the guide and the licence.
+6. On Agensi, upload `dist/playsafe-agensi.zip` as a new version of the listing.
+
+## Selling on Agensi
+
+- PlaySafe is listed on [Agensi](https://www.agensi.io), a skills marketplace. The listing is non-exclusive, so direct sales continue as before.
+- Upload `dist/playsafe-agensi.zip`. It has `SKILL.md` at the top of the zip, as Agensi asks.
+- `docs/agensi-listing.md` has the text for every field of the listing form.
+- `docs/agensi/` has the logo, screenshots and demo video. Rebuild them with `python3 tools/make_store_assets.py --video`, and add `--capture` to ask Claude Code the demo questions again first.
+- The screenshots show real PlaySafe answers from `docs/agensi/runs/` inside a recreated Claude app window.
 
 ## If trading is hurting you
 
