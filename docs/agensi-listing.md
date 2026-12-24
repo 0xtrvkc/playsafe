@@ -261,6 +261,44 @@ Python is only for the calculators and charts. Without it, PlaySafe still answer
 Runs offline. It needs no accounts, keys or internet access, and it never connects to a broker or exchange.
 ```
 
+## Extra details: Known Limitations (one per line)
+
+```
+It does not tell you what to buy or sell, when to enter, or where price will go.
+```
+```
+It does not give tax, legal or broker advice.
+```
+```
+The calculators and charts need an agent that can run Python. Without that, it still answers with worked formulas, but no chart.
+```
+```
+Results are simulations based on the numbers you give. Real markets can be worse, and fees, slippage and exchange rules make losses come sooner.
+```
+```
+It is general education about risk, not financial advice, and the AI running it can make mistakes.
+```
+
+## FAQ (add each)
+
+Q: `Will PlaySafe tell me what to buy or which coin will go up?`
+A: `No. It only checks risk: how much you could lose and how to lose less. If you ask for a pick or a price prediction, it says it doesn't know.`
+
+Q: `I've never traded. Is this too advanced for me?`
+A: `No. Every answer starts in very simple words, with everyday examples like piggy banks and marbles. The maths comes last, only for people who want it.`
+
+Q: `Do I need to give it my numbers?`
+A: `No. You can ask general questions like "What is leverage?" and it uses clearly labelled example numbers. With your own numbers, it gives a SAFE, WARNING or DANGER verdict for your situation.`
+
+Q: `Does it connect to my broker or exchange?`
+A: `No. It runs offline, needs no accounts or API keys, and never places trades.`
+
+Q: `Why don't I see a chart?`
+A: `Charts need an AI agent that can run Python, such as Claude with code execution turned on, Claude Code or Cursor. Without it, you still get the full answer. If you don't want charts, just say "no charts".`
+
+Q: `Is this financial advice?`
+A: `No. It is general education about trading risk. Check anything important before you rely on it.`
+
 ## Not shipped: licence note
 
 - LICENSE was written without legal advice. Get it reviewed when you can, especially the liability wording and which country's law applies.
