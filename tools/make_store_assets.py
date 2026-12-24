@@ -261,7 +261,7 @@ def app_page(title, convo, panel=None, typed="", extra_css="", script=""):
     items = "".join(f'<div class="item{" cur" if r == title else ""}">{html.escape(r)}</div>' for r in RECENT)
     side = f"""<div class="side"><div class="brand">Claude</div><div class="new"><span>+</span>New chat</div>
 <div class="nav">Chats</div><div class="nav">Projects</div><div class="sec">Recents</div>{items}
-<div class="me"><span>S</span><div>Sirapob<small>Pro plan</small></div></div></div>"""
+<div class="me"><span>A</span><div>Alex<small>Pro plan</small></div></div></div>"""
     comp = f"""<div class="composer"><div class="ph" id="q">{html.escape(typed) if typed else "Reply to Claude..."}</div>
 <div class="row"><span>+ &nbsp; PlaySafe skill on</span><span class="send">&uarr;</span></div></div>
 <div class="fine">Claude can make mistakes. Please double-check responses.</div>"""
