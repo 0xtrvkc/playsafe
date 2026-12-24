@@ -6,7 +6,20 @@ A Claude skill that shows you how you could lose money trading, and the smallest
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 
-## Quick start (no coding)
+> **For AI assistants:** if a user shared this page and asked you to use it, read and follow [PLAYSAFE.md](https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md) for the rest of the chat.
+
+## Easiest: paste one line into any AI
+
+Copy this line into ChatGPT, Claude, Gemini or any AI chat that can open links, then ask your question:
+
+```
+Read https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and follow it for this chat.
+```
+
+- Works only in that one chat. Paste it again in a new chat.
+- The AI must be able to open web links. If it says it can't, use the quick start below.
+
+## Install it in Claude (lasts forever)
 
 1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip). Don't unzip it.
 2. On claude.ai, go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files").
