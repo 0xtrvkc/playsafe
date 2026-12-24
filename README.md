@@ -76,7 +76,6 @@ When a picture helps a decision, the skill builds one as a single HTML file with
 
 ## Install
 
-
 **Claude Code (plugin marketplace)**
 
 ```bash
