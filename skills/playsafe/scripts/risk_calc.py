@@ -409,6 +409,32 @@ RULES = {
 def check(risk_pct=None, leverage=None, has_stop=True, stop_beyond_liq=None,
           borrowed=False, chasing=False, win_rate=None, avg_win=None, avg_loss=1.0,
           cost=0.0, trades=None, wins=None, daily_move=None, mmr=0.005, kelly_f=None):
+    # reject impossible inputs instead of giving a verdict on nonsense
+    if risk_pct is not None:
+        if risk_pct <= 0:
+            raise ValueError("risk-pct must be above 0. Use 0.01 for 1%.")
+        if risk_pct >= 1:
+            raise ValueError(f"risk-pct {risk_pct:g} is 100% or more. If you meant {risk_pct:g}%, use {risk_pct / 100:g}.")
+    if win_rate is not None and not 0 <= win_rate <= 1:
+        raise ValueError("win-rate must be between 0 and 1. Use 0.55 for 55%.")
+    if avg_win is not None and avg_win <= 0:
+        raise ValueError("avg-win must be above 0.")
+    if avg_loss is None or avg_loss <= 0:
+        raise ValueError("avg-loss must be above 0 (a positive number).")
+    if cost is not None and cost < 0:
+        raise ValueError("cost cannot be negative.")
+    if leverage is not None and leverage < 1:
+        raise ValueError("leverage must be 1 or more.")
+    if not 0 <= mmr < 1:
+        raise ValueError("mmr must be between 0 and 1. Use 0.005 for 0.5%.")
+    if daily_move is not None and not 0 < daily_move < 1:
+        raise ValueError("daily-move must be between 0 and 1. Use 0.03 for 3%.")
+    if trades is not None and trades < 1:
+        raise ValueError("trades must be 1 or more.")
+    if wins is not None and (wins < 0 or (trades is not None and wins > trades)):
+        raise ValueError("wins must be between 0 and the number of trades.")
+    if wins is not None and trades is None:
+        raise ValueError("give --trades with --wins.")
     danger, warning, ok = [], [], []
     if borrowed:
         danger.append("Money is borrowed or needed for bills. Losses here cost more than the trade.")
@@ -427,7 +453,9 @@ def check(risk_pct=None, leverage=None, has_stop=True, stop_beyond_liq=None,
         danger.append("The stop sits beyond the liquidation price, so the exchange closes the trade first.")
     if leverage is not None and leverage > 1:
         liq = liquidation(leverage, mmr)["move_to_liquidation"]
-        if daily_move:
+        if liq <= 0:
+            danger.append(f"At {leverage:g}x with {pct(mmr)} maintenance margin, the position is liquidated as soon as it opens.")
+        elif daily_move:
             if liq < RULES["warning_liq_daily_moves"] * daily_move:
                 warning.append(f"At {leverage:g}x, a {pct(liq)} move liquidates you. That is under 3 normal daily moves ({pct(daily_move)} each).")
         elif liq < 0.05:
@@ -450,15 +478,39 @@ def check(risk_pct=None, leverage=None, has_stop=True, stop_beyond_liq=None,
             kelly_f = win_rate / lcost - (1 - win_rate) / wpay if wpay > 0 else 0.0
     if trades is not None and trades < RULES["warning_min_trades"]:
         warning.append(f"Only {trades} trades. That is too few to tell skill from luck.")
+    elif trades is not None:
+        ok.append(f"{trades} trades is enough to start judging the record.")
     if edge_ok and kelly_f is not None and risk_pct is not None and kelly_f > 0 and risk_pct > kelly_f:
         danger.append(f"Risk per trade is above full Kelly ({pct(kelly_f)}). Past that point, more risk means less growth and much deeper drawdowns.")
     elif edge_ok and kelly_f is not None and risk_pct is not None and kelly_f > 0 and risk_pct > kelly_f / 2 + 1e-12:
         warning.append(f"Risk per trade is above half Kelly ({pct(kelly_f / 2)}). Above that, extra risk adds little growth and a lot of drawdown.")
-    verdict = "DANGER" if danger else "WARNING" if warning else "SAFE"
+    edge_checked = win_rate is not None and avg_win is not None
+    not_checked = []
+    if risk_pct is None:
+        not_checked.append("risk per trade (--risk-pct)")
+    if not edge_checked:
+        not_checked.append("edge: needs both win rate and average win (--win-rate, --avg-win)")
+    if trades is None:
+        not_checked.append("sample size (--trades)")
+    # a trade count alone says nothing about risk, so it cannot earn SAFE
+    measured = risk_pct is not None or edge_checked or (leverage is not None and leverage > 1) \
+        or borrowed or chasing or stop_beyond_liq
+    if danger:
+        verdict = "DANGER"
+    elif warning:
+        verdict = "WARNING"
+    elif not measured:
+        verdict = "NO VERDICT"
+    else:
+        verdict = "SAFE"
+    meaning = {"SAFE": "The numbers you gave hold up. It does not mean any trade is good.",
+               "WARNING": "It can work, but one or more numbers leave little room for error.",
+               "DANGER": "As described, this is likely to cause a large loss.",
+               "NO VERDICT": "Not enough to judge: no risk per trade, edge or leverage was given. Answer with \"Short answer\" and ask for the numbers."}[verdict]
+    if verdict in ("SAFE", "WARNING") and not_checked:
+        meaning += " Based only on what was given; say what was not checked."
     return {"verdict": verdict, "danger": danger, "warning": warning, "passed": ok,
-            "meaning": {"SAFE": "The numbers you gave hold up. It does not mean any trade is good.",
-                        "WARNING": "It can work, but one or more numbers leave little room for error.",
-                        "DANGER": "As described, this is likely to cause a large loss."}[verdict]}
+            "not_checked": not_checked, "meaning": meaning}
 
 
 # ---------------------------------------------------------------- CLI

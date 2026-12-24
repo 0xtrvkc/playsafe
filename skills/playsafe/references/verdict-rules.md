@@ -36,5 +36,11 @@ These thresholds are design choices, not research findings. They are set where t
 
 ## When there are not enough numbers
 
-- If only some inputs are known, give the verdict on what was checked and name what was not. Example: "WARNING, based on your risk per trade. I couldn't check your edge because I don't have your average win and loss."
-- If nothing measurable was given, use "Short answer" instead of a verdict.
+- `check` lists what it could not check under `not_checked`. Name those in the answer. Example: "WARNING, based on your risk per trade. I couldn't check your edge because I don't have your average win and loss."
+- If no risk per trade, edge or leverage was given, `check` returns NO VERDICT. A trade count alone is not enough. Use "Short answer" instead of a verdict and ask for the missing numbers.
+
+## Impossible inputs
+
+- `check` refuses numbers that can't be right, such as negative risk, a win rate above 100%, or more wins than trades.
+- Risk typed as a whole number (5 instead of 0.05) is refused with a hint. Ask the user which they meant rather than guessing.
+- Leverage so high that the position is liquidated as soon as it opens is DANGER.

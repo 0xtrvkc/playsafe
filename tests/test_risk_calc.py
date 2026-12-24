@@ -222,5 +222,47 @@ class Cli(unittest.TestCase):
         self.assertIn("error", p.stderr)
 
 
+class CheckInputs(unittest.TestCase):
+    """Cases from an outside review: check() must not hand out SAFE on nothing or on nonsense."""
+
+    def test_nothing_given_is_no_verdict(self):
+        self.assertEqual(rc.check()["verdict"], "NO VERDICT")
+
+    def test_trade_count_alone_is_no_verdict(self):
+        r = rc.check(trades=200, wins=80)
+        self.assertEqual(r["verdict"], "NO VERDICT")
+        self.assertTrue(any("edge" in x for x in r["not_checked"]))
+
+    def test_negative_risk_rejected(self):
+        with self.assertRaises(ValueError):
+            rc.check(risk_pct=-0.05)
+
+    def test_percent_typed_as_whole_number_rejected(self):
+        with self.assertRaisesRegex(ValueError, "0.05"):
+            rc.check(risk_pct=5)
+
+    def test_liquidated_at_entry_is_danger(self):
+        r = rc.check(leverage=300)
+        self.assertEqual(r["verdict"], "DANGER")
+        self.assertTrue(any("as soon as it opens" in x for x in r["danger"]))
+
+    def test_bad_ranges_rejected(self):
+        for kw in ({"win_rate": 1.5}, {"avg_win": 0}, {"avg_loss": -1}, {"leverage": 0.5},
+                   {"trades": 10, "wins": 11}, {"wins": 5}, {"daily_move": 3}):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                rc.check(**kw)
+
+    def test_partial_safe_names_what_was_skipped(self):
+        r = rc.check(risk_pct=0.01)
+        self.assertEqual(r["verdict"], "SAFE")
+        self.assertIn("not checked", r["meaning"])
+        self.assertTrue(r["not_checked"])
+
+    def test_full_safe_has_nothing_skipped(self):
+        r = rc.check(risk_pct=0.01, win_rate=0.5, avg_win=2, cost=0.1, trades=400, wins=200)
+        self.assertEqual(r["verdict"], "SAFE")
+        self.assertEqual(r["not_checked"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,28 @@
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Style check on the skill's own files
+        run: python evals/check_style.py --refs
+      - name: PLAYSAFE.md and the download zip match the skill
+        run: |
+          python tools/build_single.py
+          git diff --exit-code PLAYSAFE.md || (echo "Run python3 tools/build_single.py and commit PLAYSAFE.md" && exit 1)
+          mkdir -p /tmp/a /tmp/b
+          python tools/package.py
+          unzip -q -o dist/playsafe.zip -d /tmp/a
+          git show HEAD:download/playsafe.zip > /tmp/committed.zip
+          unzip -q -o /tmp/committed.zip -d /tmp/b
+          diff -r /tmp/a /tmp/b || (echo "Run python3 tools/package.py and commit download/playsafe.zip" && exit 1)

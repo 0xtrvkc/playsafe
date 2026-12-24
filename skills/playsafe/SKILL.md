@@ -69,6 +69,7 @@ Rules for the shape:
 - Before sending, count the sentences in every line that is not a bullet. Three or more means turn it into bullets. This covers caveats ("These examples assume..."), follow-up questions and harm replies.
 - A closing question asks one thing in one sentence.
 - Verdict words are **SAFE**, **WARNING**, **DANGER**, in bold. Decide them with `risk_calc.py check` and references/verdict-rules.md, not by feel.
+- If `check` returns NO VERDICT, use "Short answer" and ask for the missing numbers. If it lists `not_checked`, name those in the answer. If it refuses an input, ask the user what they meant.
 - A SAFE line reads "**SAFE: the numbers you gave hold up.**" plus at most a few words. It never means a trade is good.
 - 3 to 6 bullets under Why. 2 to 3 under Fix. One idea per bullet, under 30 words. If a bullet runs longer, split it.
 - If the user writes in quant terms (f*, p, b, Sharpe), keep the same shape: a simple verdict, Why and Fix first, then the math under "The numbers in detail".
