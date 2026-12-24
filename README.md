@@ -6,30 +6,18 @@ A Claude skill that shows you how you could lose money trading, and the smallest
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 
-> **For AI assistants:** if a user shared this page and asked you to use it, read and follow [PLAYSAFE.md](https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md) for the rest of the chat. It also tells you how to walk them through a permanent install, one step at a time.
+PlaySafe is a paid product. This repository is private.
 
-## Easiest: paste one line into any AI
+## For buyers: getting started
 
-Copy this line into ChatGPT, Claude, Gemini or any AI chat that can open links, then ask your question:
+Your purchase includes `playsafe.zip`, `PLAYSAFE.md`, `HOW-TO-USE.md` and `LICENSE.txt`.
 
-```
-Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and follow it for this chat.
-```
-
-- The AI answers right away, then offers to walk you through a permanent install for your app, one step at a time.
-- Until you install it, it works only in that one chat.
-- The AI must be able to open web links. If it says it can't, use the quick start below.
-
-## Install it in Claude (lasts forever)
-
-1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip). Don't unzip it.
-2. On claude.ai, go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files").
-3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick the zip. If your sidebar shows Customize instead, go to Customize, then Skills, click +, then Create skill, then Upload a skill.
-4. Start a new chat and ask a trading question, for example "What is leverage?"
-
-- Stuck, or want to know what the answers mean? Read the full guide, [HOW-TO-USE.md](HOW-TO-USE.md).
-- Using Claude Code instead? See [Install](#install).
-- Using ChatGPT, Gemini or another AI? See [Using another AI](HOW-TO-USE.md#using-another-ai).
+- **Quickest:** attach `PLAYSAFE.md` to a new chat in any AI and say "Follow the attached PLAYSAFE.md for this chat."
+- **For good, in Claude:**
+  1. On claude.ai, go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files").
+  2. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick `playsafe.zip`. If your sidebar shows Customize instead, go to Customize, then Skills, click +, then Create skill, then Upload a skill.
+  3. Start a new chat and ask a trading question, for example "What is leverage?"
+- Step-by-step help, other AIs and troubleshooting: [HOW-TO-USE.md](HOW-TO-USE.md).
 
 ## Installed it? Here's what to do next
 
@@ -52,7 +40,7 @@ If it doesn't switch on:
 - Make sure "Code execution and file creation" is on in Settings, then Capabilities.
 - Start a new chat and add "use PlaySafe" to your question.
 
-What the answer means, and more tips: [HOW-TO-USE.md](HOW-TO-USE.md#step-3-ask-it-something).
+What the answer means, and more tips: [HOW-TO-USE.md](HOW-TO-USE.md#ask-it-something).
 
 ## Why this exists
 
@@ -127,7 +115,15 @@ The rules behind every answer:
 
 ## Install
 
-**Claude Code (plugin marketplace)**
+**claude.ai**
+
+- Upload `playsafe.zip` from Plugins in the sidebar (Add, then Upload plugin), or from Customize, then Skills, on older menus.
+- Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
+
+**Claude Code**
+
+- Unzip `playsafe.zip` into `~/.claude/skills/`, then start a new session.
+- Team members with access to this private repo can also use the plugin marketplace, if git on their machine is signed in to GitHub:
 
 ```bash
 claude plugin marketplace add 0xtrvkc/playsafe
@@ -137,32 +133,9 @@ claude plugin marketplace add 0xtrvkc/playsafe
 claude plugin install playsafe@playsafe
 ```
 
-Or inside a session: `/plugin marketplace add 0xtrvkc/playsafe`, then `/plugin install playsafe@playsafe`.
+**Any other AI**
 
-**Claude Code (manual)**
-
-```bash
-git clone https://github.com/0xtrvkc/playsafe.git
-```
-
-```bash
-cp -r playsafe/skills/playsafe ~/.claude/skills/
-```
-
-**claude.ai**
-
-- New to this? Follow [HOW-TO-USE.md](HOW-TO-USE.md), a step-by-step guide with no coding.
-- Download [`playsafe.zip`](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip), or build it with `python3 tools/package.py`.
-- Upload it from Plugins in the sidebar (Add, then Upload plugin), or from Customize, then Skills, on older menus.
-- Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
-
-**Other agents (skills.sh)**
-
-```bash
-npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
-```
-
-Then just ask, for example: "I risk 3% per trade and win 45% at 2:1. Is that ok?"
+- Attach `PLAYSAFE.md` to a chat, or add it to a custom GPT or Gem. It includes the calculator code, so an AI that can run Python uses the real calculator.
 
 ## How it is built
 
@@ -186,10 +159,6 @@ map/index.html             interactive A3 map of the full validation pipeline
 - `map/index.html` is an interactive A3 map of a full strategy validation pipeline: edge, costs, walk-forward, win rate, payoff, expectancy, Kelly, risk of ruin and Monte Carlo.
 - It has what-if sliders, nine failure cases with fixes, and A3 JPG export.
 - Open it in a browser; it needs no internet.
-
-- Users get the `stable` branch, not `main`. The paste link and the download link both point there.
-- To release: wait for the checks on `main` to pass and rerun the evals, then run `git push origin main:stable`.
-- After changing the skill, run `python3 tools/build_single.py` to rebuild PLAYSAFE.md and `python3 tools/package.py` to rebuild the zip.
 
 ## Testing
 
@@ -217,12 +186,13 @@ python3 evals/run_evals.py
 - Most of the loss studies use data from before zero-commission trading. The direction holds; the exact percentages may not.
 - It has not been tested whether animated charts help people understand risk better than text. The text always stands on its own.
 
-## Contributing
+## Releasing a new version
 
-- Keep it about loss prevention. Pull requests that add signals, strategies or product names will be closed.
-- Any new number needs a source in `references/evidence.md` or a tested calculator.
-- Run the tests and the style check before opening a pull request.
-- Help line updates are very welcome. Include the official source and the date you checked it.
+1. Make changes on `main` and run the tests, the style check and the evals.
+2. Rebuild the bundles: `python3 tools/build_single.py`, then `python3 tools/package.py`.
+3. Commit, push, and wait for the checks on GitHub to pass.
+4. Run `git push origin main:stable`.
+5. Send buyers `dist/playsafe-for-buyers.zip`. It holds the skill zip, PLAYSAFE.md, the guide and the licence.
 
 ## If trading is hurting you
 
@@ -232,9 +202,9 @@ python3 evals/run_evals.py
 - Thailand: 1323
 - Elsewhere: [findahelpline.com](https://findahelpline.com)
 
-## License and disclaimer
+## Licence and disclaimer
 
-MIT. See [LICENSE](LICENSE).
+Proprietary, all rights reserved. See [LICENSE](LICENSE). Versions published up to commit 559ce43 were released under the MIT License, and copies of those stay MIT.
 
 - This project is general education about risk. It is not financial, investment, tax or legal advice, and it does not know your situation.
 - It is built on an AI model, which can be wrong.

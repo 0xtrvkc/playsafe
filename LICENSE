@@ -1,21 +1,29 @@
-MIT License
+PlaySafe - Proprietary License
+Copyright (c) 2026 [OWNER NAME]. All rights reserved.
 
-Copyright (c) 2026 playsafe contributors
+[LAWYER TO REVIEW: this text is a placeholder written without legal advice.
+Have it checked, and completed, before you sell PlaySafe.]
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. This software, its instructions, reference texts, charts and
+   documentation ("PlaySafe") are the property of [OWNER NAME].
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Buying PlaySafe gives you a personal, non-transferable licence to
+   install and use it for your own learning. You may not copy, share,
+   resell, sublicense, publish or host PlaySafe, or any changed version
+   of it, without written permission from [OWNER NAME].
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Earlier versions. Versions of PlaySafe published before this licence
+   (up to and including commit 559ce43, December 2026) were released
+   under the MIT License, and copies of those versions remain under the
+   MIT License. This licence covers every later version.
+
+4. No advice. PlaySafe is general education about trading risk. It is
+   not financial, investment, tax or legal advice. It runs on AI models,
+   which can be wrong.
+
+5. No warranty. PlaySafe is provided "as is", without warranty of any
+   kind. [OWNER NAME] is not liable for any loss, including trading
+   losses, arising from its use. [LAWYER: limits of liability and
+   governing law for your country go here.]
+
+Contact: [CONTACT EMAIL OR WEBSITE]
