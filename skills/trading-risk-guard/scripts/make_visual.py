@@ -22,6 +22,7 @@ look at. Motion is skipped for people who set "reduce motion" on their device.
 import argparse
 import html
 import math
+import re
 import os
 import sys
 
@@ -29,9 +30,56 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import risk_calc as rc  # noqa: E402
 
 W, H = 760, 420
+PIX = 4  # pixel grid in viewBox units
 M = dict(l=70, r=24, t=22, b=56)
 # calm palette: lake, sage, sand and clay instead of alarm colours
 NAVY, BLUE, RED, GREEN, AMBER, GREY = "#3F6166", "#6A9AA8", "#C27C6B", "#7FA383", "#D2A962", "#9AA5A6"
+
+
+FONT = {
+    "A": "01110 10001 10001 11111 10001 10001 10001", "B": "11110 10001 10001 11110 10001 10001 11110",
+    "C": "01111 10000 10000 10000 10000 10000 01111", "D": "11110 10001 10001 10001 10001 10001 11110",
+    "E": "11111 10000 10000 11110 10000 10000 11111", "F": "11111 10000 10000 11110 10000 10000 10000",
+    "G": "01111 10000 10000 10011 10001 10001 01111", "H": "10001 10001 10001 11111 10001 10001 10001",
+    "I": "11111 00100 00100 00100 00100 00100 11111", "J": "00111 00010 00010 00010 00010 10010 01100",
+    "K": "10001 10010 10100 11000 10100 10010 10001", "L": "10000 10000 10000 10000 10000 10000 11111",
+    "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
+    "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+    "Q": "01110 10001 10001 10001 10101 10010 01101", "R": "11110 10001 10001 11110 10100 10010 10001",
+    "S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
+    "U": "10001 10001 10001 10001 10001 10001 01110", "V": "10001 10001 10001 10001 10001 01010 00100",
+    "W": "10001 10001 10001 10101 10101 10101 01010", "X": "10001 10001 01010 00100 01010 10001 10001",
+    "Y": "10001 10001 01010 00100 00100 00100 00100", "Z": "11111 00001 00010 00100 01000 10000 11111",
+    "0": "01110 10011 10101 10101 11001 10001 01110", "1": "00100 01100 00100 00100 00100 00100 01110",
+    "2": "01110 10001 00001 00010 00100 01000 11111", "3": "11110 00001 00001 01110 00001 00001 11110",
+    "4": "00010 00110 01010 10010 11111 00010 00010", "5": "11111 10000 11110 00001 00001 10001 01110",
+    "6": "00110 01000 10000 11110 10001 10001 01110", "7": "11111 00001 00010 00100 01000 01000 01000",
+    "8": "01110 10001 10001 01110 10001 10001 01110", "9": "01110 10001 10001 01111 00001 00010 01100",
+    " ": "00000 00000 00000 00000 00000 00000 00000", "?": "01110 10001 00001 00010 00100 00000 00100",
+    "%": "11001 11010 00010 00100 01000 01011 10011", ".": "00000 00000 00000 00000 00000 01100 01100",
+    ",": "00000 00000 00000 00000 01100 00100 01000", "-": "00000 00000 00000 11111 00000 00000 00000",
+    ":": "00000 01100 01100 00000 01100 01100 00000", "'": "00100 00100 01000 00000 00000 00000 00000",
+    "(": "00010 00100 01000 01000 01000 00100 00010", ")": "01000 00100 00010 00010 00010 00100 01000",
+    "/": "00001 00010 00010 00100 01000 01000 10000", "!": "00100 00100 00100 00100 00100 00000 00100",
+}
+
+
+def pixel_text(text, scale=3, color="#FFFFFF"):
+    """Render text as crisp squares (5x7 bitmap font). Returns (svg, width, height)."""
+    text = text.upper()
+    rects = []
+    x = 0
+    for ch in text:
+        rows = FONT.get(ch, FONT["?"]).split()
+        for r, row in enumerate(rows):
+            for c, bit in enumerate(row):
+                if bit == "1":
+                    rects.append(f'<rect x="{(x + c) * scale}" y="{r * scale}" width="{scale}" height="{scale}"/>')
+        x += 6
+    w, h = x * scale, 7 * scale
+    svg = (f'<svg class="ptxt" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(text)}" '
+           f'shape-rendering="crispEdges" fill="{color}">{"".join(rects)}</svg>')
+    return svg, w, h
 
 
 def esc(s):
@@ -104,7 +152,17 @@ class Frame:
         return "".join(s)
 
     def path(self, pts):
-        return "M" + " L".join(f"{self.X(x):.1f},{self.Y(y):.1f}" for x, y in pts)
+        """Pixel style: snap to a 4-unit grid and draw as horizontal/vertical steps."""
+        g = PIX
+        sn = lambda v: round(v / g) * g
+        P = [(sn(self.X(x)), sn(self.Y(y))) for x, y in pts]
+        out = [f"M{P[0][0]},{P[0][1]}"]
+        for (x0, y0), (x1, y1) in zip(P, P[1:]):
+            if x1 != x0:
+                out.append(f"H{x1}")
+            if y1 != y0:
+                out.append(f"V{y1}")
+        return "".join(out)
 
 
 def line(d, color, width=2.2, delay=0.0, dur=1.4, extra="", cls="draw"):
@@ -233,8 +291,8 @@ def chart_breakeven(a):
     yb = f.Y(e["breakeven_win_rate_net"])
     body.append(fade(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y:.1f}" y2="{yb:.1f}" stroke="{col}" stroke-width="2" stroke-dasharray="3 3"/>'
                      f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{col}" class="pulse"/>'
-                     + label(x + 14, y + (18 if ok else 20), f"You: win {P0(a.win_rate)}, payoff {b:.2f}", col, weight="700")
-                     + label(x + 14, y + (34 if ok else 36), f"Needed with costs: {P1(e['breakeven_win_rate_net'])}", RED, cls="tick"), 2.0))
+                     + label(x + 22, y + (18 if ok else 40), f"You: win {P0(a.win_rate)}, payoff {b:.2f}", col, weight="700")
+                     + label(x + 22, y + (34 if ok else 56), f"Needed with costs: {P1(e['breakeven_win_rate_net'])}", RED, cls="tick halo"), 2.0))
     body.append(legend([("Break-even with costs", RED, False), ("Break-even, no costs", GREY, True)], f.X(2.4), f.pt + 20))
     verdict = "above" if ok else "below"
     cap = (f"You win {P0(a.win_rate)} with a payoff of {b:.2f}. With costs you need {P1(e['breakeven_win_rate_net'])}, "
@@ -263,7 +321,7 @@ def chart_costs(a):
     for i, (name, val, b0, b1, col) in enumerate(steps):
         cx = f.pl + (i + 0.5) * (f.pr - f.pl) / n
         y0, y1 = f.Y(b1), f.Y(b0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" rx="6" class="grow" style="animation-delay:{0.35 * i:.2f}s"/>')
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" class="grow" style="animation-delay:{0.35 * i:.2f}s"/>')
         txt = f"{val:+.3f}R" if 0 < i < n - 1 else f"{val:.3f}R"
         body.append(fade(label(cx, y0 - 6, txt, "#3D4A4F", "middle", "tick", "700"), 0.35 * i + 0.4))
         body.append(label(cx, f.pb + 18, name, "#5B686C", "middle", "tick"))
@@ -344,7 +402,7 @@ def chart_liquidation(a):
         beyond = d > depth
         y = f.Y(-d)
         t_hit = dur * min(1, d / -f.y0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{BLUE}" rx="6" opacity="{0.55 if mine else 0.25}"/>')
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{BLUE}" opacity="{0.55 if mine else 0.25}"/>')
         if beyond:
             body.append(label(cx, f.pb - 10, "(off the chart)", "#3D4A4F", "middle", "tick"))
         else:
@@ -375,41 +433,62 @@ CHARTS = {
 
 CSS = """
 *{box-sizing:border-box}
-body{margin:0;background:#EEF2EE;font:14px "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:#33413F}
-.card{max-width:820px;margin:22px auto;background:#FBFAF6;border:1px solid #DCE3DD;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(63,97,102,.08)}
-.hd{background:linear-gradient(120deg,#7FA6A3,#9BBBB0);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}
-.hd h1{font-size:17px;margin:0;flex:1;font-weight:600;letter-spacing:.1px}
-.hd button{font:600 13px inherit;font-family:inherit;background:rgba(255,255,255,.9);color:#3F6166;border:0;padding:6px 14px;cursor:pointer;border-radius:20px}
-.cap{padding:14px 18px 2px;font-size:15px;line-height:1.5;font-weight:600;color:#33413F}
-.sub{padding:0 18px 8px;color:#6D7B7C;font-size:13px;line-height:1.45}
-svg{display:block;width:100%;height:auto}
-.plot{fill:#FFFFFF;stroke:#E3E8E2}.grid{stroke:#EEF1EC}.axis{stroke:#B9C3C0}
-.tick{font-size:11.5px;fill:#5B686C}.lab{font-size:12.5px;fill:#5B686C}.note{font-size:13px}.ptitle{font-size:14px;font-weight:600}
-.ft{padding:8px 18px 12px;color:#8C9798;font-size:11.5px;border-top:1px solid #E8ECE6}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s cubic-bezier(.45,0,.25,1) forwards;stroke-linecap:round;stroke-linejoin:round}
-.fade{opacity:0;animation:fade 1s ease-in-out forwards}
-.grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.45,0,.25,1) forwards}
-.pop{opacity:0;animation:fade .6s ease-in-out forwards}
-.pulse{transform-box:fill-box;transform-origin:center;animation:breathe 4s ease-in-out 3.5s infinite}
-.sweep{animation:sweep 5s cubic-bezier(.45,0,.55,1) forwards;transform:translateY(var(--y0))}
+body{margin:0;background:#E6EEE8;font:13px ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;color:#33413F;
+ background-image:linear-gradient(#DCE7E0 1px,transparent 1px),linear-gradient(90deg,#DCE7E0 1px,transparent 1px);background-size:8px 8px;image-rendering:pixelated}
+.card{max-width:820px;margin:24px auto;background:#FBFAF6;border:4px solid #3F6166;box-shadow:8px 8px 0 #A9C4BF}
+.hd{background:#7FA6A3;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:4px solid #3F6166}
+.hd h1{margin:0;flex:1;min-width:0;line-height:0}
+.hd h1 svg{max-width:100%;height:auto}
+.ptxt{display:block}
+.hd button{font:700 12px inherit;font-family:inherit;letter-spacing:1px;text-transform:uppercase;background:#F3EBDD;color:#3F6166;border:3px solid #3F6166;padding:6px 12px;cursor:pointer;box-shadow:3px 3px 0 #3F6166}
+.hd button:active{transform:translate(3px,3px);box-shadow:none}
+.hd button:focus-visible{outline:3px dashed #F3EBDD;outline-offset:3px}
+.cap{padding:14px 16px 2px;font-size:14px;line-height:1.55;font-weight:700;color:#33413F}
+.sub{padding:0 16px 8px;color:#5E6C6D;font-size:12px;line-height:1.5}
+svg.chart{display:block;width:100%;height:auto;font-family:inherit}
+.plot{fill:#FFFFFF;stroke:#C9D6CF;stroke-width:2}.grid{stroke:#EEF1EC;stroke-width:2}.axis{stroke:#8FA39E;stroke-width:2}
+.tick{font-size:11px;fill:#5B686C}.lab{font-size:12px;fill:#5B686C}.note{font-size:12.5px}.ptitle{font-size:13px;font-weight:700}
+text.note,text.halo{paint-order:stroke;stroke:#FFFFFF;stroke-width:5px;stroke-linejoin:round}
+.ft{padding:8px 16px 12px;color:#7E8B8C;font-size:11px;border-top:4px dotted #DCE3DD}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s steps(28,end) forwards;stroke-linecap:square;stroke-linejoin:miter}
+.fade{opacity:0;animation:fade .8s steps(4,end) forwards}
+.grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .9s steps(8,end) forwards}
+.pop{opacity:0;animation:fade .4s steps(2,end) forwards}
+.pulse{animation:blink 2.4s steps(1,end) 3.5s infinite}
+.sweep{animation:sweep 5s steps(40,end) forwards;transform:translateY(var(--y0))}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}@keyframes grow{to{transform:scaleY(1)}}
-@keyframes breathe{50%{transform:scale(1.18);opacity:.75}}@keyframes sweep{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
+@keyframes blink{50%{opacity:.35}}@keyframes sweep{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
 @media (prefers-reduced-motion:reduce){.draw,.fade,.grow,.pop,.pulse,.sweep{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 """
 
 JS = """
-document.getElementById('rp').addEventListener('click',function(){var s=document.querySelector('svg');var c=s.cloneNode(true);s.parentNode.replaceChild(c,s);});
+document.getElementById('rp').addEventListener('click',function(){var s=document.querySelector('svg.chart');var c=s.cloneNode(true);s.parentNode.replaceChild(c,s);});
 """
 
 
+def pixelate(body):
+    def sq(m):
+        a = m.group(0)
+        cx, cy, r = (float(re.search(rf'\b{k}="([-\d.]+)"', a).group(1)) for k in ("cx", "cy", "r"))
+        r = max(PIX, round(r / PIX) * PIX)
+        rest = re.sub(r'\b(cx|cy|r)="[-\d.]+"', "", a[len("<circle"):])
+        return f'<rect x="{round((cx - r) / PIX) * PIX}" y="{round((cy - r) / PIX) * PIX}" width="{2 * r}" height="{2 * r}"{rest}'
+    body = re.sub(r"<circle[^>]*>", sq, body)
+    body = re.sub(r'stroke-width="([\d.]+)"', lambda m: f'stroke-width="{max(2, int(round(float(m.group(1)) / 2)) * 2)}"', body)
+    body = re.sub(r'stroke-dasharray="(?!1")[^"]*"', 'stroke-dasharray="4 4"', body)
+    return body
+
+
 def render(kind, body, caption, sub, title):
+    body = pixelate(body)
+    ptitle, _, _ = pixel_text(title, 3)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><style>{CSS}</style></head>
 <body><div class="card">
-<div class="hd"><h1>{esc(title)}</h1><button id="rp" type="button">Replay</button></div>
+<div class="hd"><h1 aria-label="{esc(title)}">{ptitle}</h1><button id="rp" type="button">Replay</button></div>
 <div class="cap">{esc(caption)}</div><div class="sub">{esc(sub)}</div>
-<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(caption)}">{body}</svg>
+<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(caption)}" shape-rendering="crispEdges">{body}</svg>
 <div class="ft">trading-risk-guard. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
 </div><script>{JS}</script></body></html>
 """
