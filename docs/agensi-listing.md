@@ -1,79 +1,269 @@
-# Agensi listing draft
+# Agensi listing: copy-paste sheet
 
-Copy these into the Agensi upload form. Edit anything you like.
+Fill the form top to bottom. Each heading below is a field on the form.
 
-## Order to fill the form
+## Step 1: Skill ZIP upload
 
-1. Skill ZIP upload: drop `playsafe-agensi.zip`. The name and description fill in from the skill file; replace them with the text below.
-2. Agensi tools: skip. PlaySafe needs none, so leave "Your skill's tools" empty.
-3. Fill the name, summary, description, FAQ, tags and price from the sections below.
-4. Check the live preview on the right, then click Submit for review.
+- Upload `dist/playsafe-agensi.zip`.
 
-## Name
+## Agensi tools
 
-PlaySafe: trading risk checks for beginners
+- Skip. Leave "Your skill's tools" empty. PlaySafe uses none, and adding one would charge buyers per use.
 
-## Short description (one line)
+## Skill logo
 
-Shows how you could lose money trading, and the smallest change that stops it. Simple words, real maths, no buy or sell calls.
+- Upload `docs/agensi/logo.png` (512 x 512).
 
-## Full description
+## Screenshots (in this order; the first is the cover)
 
-Most new traders lose money. Usually it isn't a bad strategy; it's betting too much, leverage they don't understand, fees, or one losing streak too many.
+1. `docs/agensi/screenshot-0-cover.png`
+2. `docs/agensi/screenshot-1-chart-fan.png`
+3. `docs/agensi/screenshot-2-answer-danger.png`
+4. `docs/agensi/screenshot-3-answer-beginner.png`
+5. `docs/agensi/screenshot-4-chart-liquidation.png`
+6. `docs/agensi/screenshot-5-answer-refusal.png`
 
-PlaySafe checks the risk before the money is gone:
+## Demo video
 
-- Ask in your own words: "I risk 5% a trade and win half the time, is that ok?"
-- Get a clear verdict, SAFE, WARNING or DANGER, from real calculators, not guesses.
-- Every answer is explained so simply a five-year-old could follow, with the full maths underneath for anyone who wants it.
+- Upload `docs/agensi/demo.mp4` (33 seconds, no sound).
+
+## Skill Name
+
+```
+PlaySafe: Trading Risk Checker for Beginners
+```
+
+## Summary
+
+```
+Checks your trading risk before you lose money: bet size, leverage, losing streaks, fees and whether your results are luck. Gives a SAFE, WARNING or DANGER verdict, explains it in very simple words, shows the smallest fix and draws an animated chart. Never says what to buy or sell.
+```
+
+## What it does (add each as a feature)
+
+```
+Checks how much you risk per trade and how a losing streak would hit your account
+```
+```
+Shows how far price can move before leverage wipes out your position
+```
+```
+Runs thousands of simulated futures to show your chance of a big drop
+```
+```
+Tells you whether your win rate and track record are real or just luck
+```
+```
+Explains every answer in plain words, with the full maths underneath
+```
+```
+Spots scam offers and loss-chasing, and points to help instead of more tips
+```
+
+## Who it's for (add each as a kind of buyer)
+
+1. **New traders and people who have never traded**
+   - What they get: plain answers about leverage, stop losses and how much to start with, before real money is on the line.
+   - Request to try: `I've never traded. I have $500. How should I start without losing it all?`
+2. **Crypto and futures traders using leverage**
+   - What they get: how far price can move before liquidation, compared with a normal day's move.
+   - Request to try: `I trade BTC at 20x leverage. How close am I to liquidation?`
+3. **Traders with a strategy or backtest**
+   - What they get: whether the win rate, sample size and costs hold up, and the risk of a deep drawdown.
+   - Request to try: `My backtest wins 62% over 45 trades with 1:1.5 reward to risk. Can I trust it?`
+4. **Teachers, coaches and finance educators**
+   - What they get: clear, kid-simple explanations and charts to show learners why bet size matters.
+   - Request to try: `Explain risk of ruin to a beginner with an example.`
+
+## Full Description
+
+```
+Most new traders lose money. Usually it isn't a bad strategy. It's betting too much each trade, leverage they don't understand, fees eating a small edge, or one losing streak too many. PlaySafe checks those risks before the money is gone.
+
+## How it works
+
+- Ask in your own words, with or without numbers: "I risk 5% a trade and win half the time. Is that ok?"
+- PlaySafe runs real calculators on your numbers, not guesses.
+- You get a verdict first: **SAFE**, **WARNING** or **DANGER**.
+- Then 3 to 6 short reasons, and the smallest change that fixes the problem.
+- Everything is explained so simply a five-year-old could follow: piggy banks, cookies, borrowed toys.
+- "The numbers in detail" adds the full maths for anyone who wants it.
 - An animated chart shows what could happen to your account.
 
-What it checks:
+## Frameworks & tools
 
-- Position size and risk per trade
-- Leverage and how close liquidation is
-- Losing streaks and drawdowns
-- Win rate vs reward, expectancy and fees
-- Whether a backtest or track record can be trusted
-- Whether a first-timer is ready to start, and scam red flags
+- Expectancy and break-even win rate
+- Kelly criterion, used only as a ceiling, never a target
+- Monte Carlo simulation of drawdowns over hundreds of trades
+- Losing-streak odds and recovery maths
+- Liquidation distance for leveraged positions
+- Wilson confidence intervals to test whether a win rate is luck
+- Backtest overfitting checks
 
-What it won't do:
+## Why this beats prompting it yourself
 
-- Pick stocks or coins, predict prices, or tell you when to buy or sell
-- Give tax or broker advice
-- Guess. If it doesn't know, it says so.
+- A plain AI chat often guesses the maths or tells you what you want to hear. PlaySafe runs tested calculators (48 automated tests) and was checked against 30 test conversations.
+- It always gives the same clear answer shape, so you're never left reading a wall of text.
+- It refuses to pick stocks, predict prices or give buy and sell calls, so it can't lure you into a bad trade.
+- It says "I don't know" instead of making things up.
+- It notices scam offers ("guaranteed 3% a day") and loss-chasing, and points to help lines.
+- Its rules come from regulator data and full market records of day traders in Taiwan and Brazil.
 
-It also notices when trading is turning into chasing losses or gambling, and points to help lines instead of more trading tips.
+## Use cases
 
-Built on cited research (EU and UK regulators, and full market records of day traders in Taiwan and Brazil), with 48 automated tests and 30 test conversations.
+- "Am I ready to start trading?"
+- "How much should I risk per trade?"
+- "What does 10x leverage mean?"
+- "I lost 6 trades in a row. Is my strategy broken?"
+- "Can I trust my backtest?"
+- "Someone offers guaranteed returns. Is it real?"
 
-General education about risk, not financial advice.
+## Known limitations
 
-## FAQ answers
+- It does not tell you what to buy or sell, when to enter, or where price will go.
+- It does not give tax or broker advice.
+- Charts and calculators need an agent that can run Python. Without that, it still answers, using worked formulas.
+- Results are simulations based on the numbers you give. Real markets can be worse.
+- General education about risk, not financial advice.
+```
 
-What does PlaySafe do?
-- It checks the risk in your trading before you lose money: how much you bet per trade, leverage, losing streaks, fees and whether your results are luck. It gives a SAFE, WARNING or DANGER verdict, explains it in very simple words, and shows the smallest fix. It never tells you what to buy or sell.
+## Technical details
 
-Which AI agents support PlaySafe?
-- Any agent that connects to Agensi, including Claude, ChatGPT, Cursor, Codex and Gemini CLI. The calculators and charts need an agent that can run Python. Without that, it still answers, using worked formulas.
+```
+Works with any agent that supports the SKILL.md standard. Calculators and charts are Python 3 scripts using only the standard library, with no packages to install and no internet access. Charts are saved as self-contained HTML files with an animated SVG and a replay button. Without code execution, the skill still answers, using hand-worked formulas. Contents: SKILL.md, 11 reference files (risk maths, verdict rules, evidence, beginners guide, scams, help lines, legal boundaries, glossary, style guide, examples), scripts/risk_calc.py and scripts/make_visual.py.
+```
 
-How do I use PlaySafe?
-- Ask a trading question in your own words, for example "I risk 5% per trade and win half the time. Is that ok?" or "What is leverage?". Give your real numbers if you have them. Say "no charts" if you don't want charts.
+## See it in action: the request
 
-## Category and tags
+```
+I risk 5% of my account per trade. I win about 55% of the time and my wins and losses are the same size. I've done 80 trades. Is that ok?
+```
 
-- Category: Finance (or Education, if Finance isn't offered)
-- Tags: trading, risk management, position sizing, leverage, crypto, beginners, personal finance, education
+## See it in action: the result
 
-## Price
+```
+**DANGER: 5% is too much to bet each time on a small, unproven edge.**
 
-- Suggested: $12 one-time. Agensi says its average order is about $13 and suggests $10 or more.
-- You keep 70%: about $8.40 a sale at $12.
+**Why**
+- You win 55 games out of 100. That's only a little better than a coin flip.
+- You bet 5 of every 100 dollars each time. Lose 8 in a row and about a third of your piggy bank is gone.
+- That can happen. Over 250 trades, a streak of 8 losses shows up about 1 time in 5.
+- I ran your numbers 5,000 times. In 94 out of 100 runs, the piggy bank fell 30% or more from its highest point.
+- 80 trades is too few to trust, like judging a coin after a few flips. Your true win rate could be 44%, and then you'd lose money.
 
-## File to upload
+**Fix**
+- Bet 1 of every 100 dollars instead of 5. Then a 30% fall happens in fewer than 1 run in 100.
+- Subtract your fees from your results. They're like a friend taking a bite of every cookie, and your edge is small.
+- Keep writing down every trade, and check your win rate again after 200.
 
-- `dist/playsafe-agensi.zip` (SKILL.md at the root, as Agensi asks). Build it with `python3 tools/build_single.py`, then `python3 tools/package.py`.
+**The numbers in detail**
+- Expectancy (average result per trade): 0.55 x 1 - 0.45 x 1 = +0.10R before costs, where R is the amount you risk. Break-even win rate is 50%.
+- Win rate, 95% range (Wilson, 44 wins of 80): 44.1% to 65.4%. That includes break-even.
+
+| Over 250 trades | 5% risk | 1% risk |
+|---|---|---|
+| Chance of a 30% drawdown (fall from a peak) | 94% | 0.1% |
+| Typical worst drawdown | 45% | 11% |
+| Median gain | +143% | +26% |
+| Chance of ending below where you started | 13% | 6% |
+
+- The bigger gain at 5% is only real if your 55% is real, and 80 trades can't show that yet.
+- Full Kelly (the most you'd ever risk, not a target) is 10% if 55% is true. If your true win rate is 50% or less, it's zero.
+- This assumes no costs, independent trades and equal-sized wins and losses. Real drawdowns can be deeper.
+
+**Chart:** `risk-fan.html` opens an animated picture of the same trades at two bet sizes: at 5% most runs crash through the -30% line, at 1% none do.
+
+General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
+```
+
+## Compatibility Note
+
+```
+Calculators and charts need Python 3 (standard library only). Best with agents that can run code, such as Claude Code, Claude with code execution, Codex CLI or Cursor.
+```
+
+## Pricing
+
+- Pricing model: **One-time**
+- Price: **$12**. Agensi says its average order is about $13 and suggests $10 or more. You keep 70%, about $8.40 a sale.
+
+## Categories (pick 3; the first is the primary)
+
+1. Trading & Investing (make primary)
+2. Education & Learning
+3. Web3 & Crypto
+
+## Tags (add one at a time)
+
+```
+risk management
+```
+```
+position sizing
+```
+```
+leverage
+```
+```
+crypto
+```
+```
+beginners
+```
+```
+monte carlo
+```
+```
+backtesting
+```
+```
+personal finance
+```
+
+## Use cases (add one at a time)
+
+```
+Checking position size before a trade
+```
+```
+Understanding leverage and liquidation
+```
+```
+Testing whether a backtest can be trusted
+```
+```
+Learning trading risk as a complete beginner
+```
+```
+Spotting trading scams and guaranteed-return offers
+```
+
+## Permissions
+
+- **Requires:** `Python 3`
+- **Optional:** none.
+- **Note for buyers:**
+
+```
+Python is only for the calculators and charts. Without it, PlaySafe still answers with hand-worked numbers.
+```
+
+- **Nothing to install** checkbox: leave unticked, since the calculators use Python.
+- **Tools Used:** tick **Terminal / Shell** (runs the calculators), **Read Files** (reads its own reference files) and **Write Files** (saves the chart as an HTML file). Leave Browser, Network Access and Environment Variables unticked.
+- **Needs access to:** none. Leave empty.
+- **Other tool:** leave empty.
+- **File Scopes:** add `*.html` (the chart it saves).
+- **Notes:**
+
+```
+Runs offline. It needs no accounts, keys or internet access, and it never connects to a broker or exchange.
+```
 
 ## Not shipped: licence note
 
 - LICENSE was written without legal advice. Get it reviewed when you can, especially the liability wording and which country's law applies.
+
+## Rebuilding these files
+
+- Zip: `python3 tools/build_single.py`, then `python3 tools/package.py`.
+- Logo, screenshots and video: `python3 tools/make_store_assets.py --video`.
