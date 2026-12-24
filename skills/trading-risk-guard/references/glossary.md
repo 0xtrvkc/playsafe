@@ -1,0 +1,45 @@
+# Glossary
+
+Use these plain definitions so a term means the same thing in every answer. Each has the one way it can cost money.
+
+- **Account size**: the total money in your trading account. Every risk number is a share of this.
+- **Average down**: buying more of something after its price falls, to lower your average price. If it keeps falling, you lose more on a bigger position.
+- **Backtest**: testing a set of rules on past prices. Easy to make look good by accident, by trying many versions.
+- **Bid-ask spread**: the gap between the price you can buy at and the price you can sell at. You pay it on every round trip.
+- **Break-even win rate**: the share of trades you must win just to not lose money, given your payoff and costs.
+- **CFD (contract for difference)**: a leveraged bet on a price moving, without owning the asset. Most retail CFD accounts lose money.
+- **Commission**: a fee per trade. Small per trade, large across many trades.
+- **Cost in R**: your trading costs divided by your stop distance. Shows how much of each unit of risk goes to fees.
+- **Demo account**: practice trading with fake money. Useful for learning the buttons, weak proof of skill.
+- **Drawdown**: how far your account has fallen from its highest point. A 30% drawdown means it is 30% below its peak.
+- **Edge**: the amount you expect to make per trade on average, after costs. If it is zero or negative, no size makes money.
+- **Emergency fund**: savings kept for surprises, separate from trading. Without one, a market loss can become a life problem.
+- **Expectancy**: same as edge, usually in R per trade.
+- **Funding rate / overnight fee**: a charge for holding a leveraged position over time. Adds up on positions held for days.
+- **Gap**: when price jumps past a level with no trades in between, often overnight. Your stop can fill much worse than planned.
+- **Kelly criterion**: a formula for the risk per trade that grows an account fastest in theory. In practice it is too aggressive; treat it as a ceiling.
+- **Leverage**: borrowing to control a bigger position than your money. At 10x, a 10% move against you can wipe out your margin.
+- **Limit order**: an order to trade only at a set price or better. You may not get filled.
+- **Liquidation**: when the exchange or broker closes your trade because your margin is used up. You lose that margin.
+- **Long**: a trade that profits if price rises.
+- **Losing streak**: several losing trades in a row. Normal, even for a good strategy.
+- **Maintenance margin**: the minimum margin you must keep. Fall below it and you are liquidated.
+- **Margin**: the money you put up to open a leveraged trade.
+- **Margin call**: a demand to add money because your margin is running low.
+- **Market order**: an order to trade now at the best available price. In fast markets you can get a worse price.
+- **Martingale**: doubling your size after each loss to win it all back with one win. One long streak wipes the account out.
+- **Monte Carlo simulation**: replaying your trades in random orders thousands of times to see the range of possible outcomes.
+- **Negative balance protection**: a rule that stops you losing more than the money in your account. Not every broker or country has it.
+- **Overfitting (curve fitting)**: tuning rules until they fit past data perfectly, so they fail on new data.
+- **Paper trading**: tracking trades without real money. Same limits as a demo account.
+- **Payoff ratio**: average win divided by average loss.
+- **Position size**: how much you buy or sell in one trade. Set it from your stop and your risk per trade.
+- **R**: one unit of risk, the amount you lose if your stop is hit. A +2R win made twice what you risked.
+- **Recovery**: the gain needed to get back to where you started after a loss. A 50% loss needs a 100% gain.
+- **Revenge trading**: trading bigger or more often to win back a loss quickly. Linked to bigger losses.
+- **Risk of ruin**: the chance of losing so much that you can't or won't continue.
+- **Risk per trade**: the share of your account you lose if one trade hits its stop. 1% of $5,000 is $50.
+- **Short**: a trade that profits if price falls. Losses can be larger than the money you put in.
+- **Slippage**: the difference between the price you expected and the price you got.
+- **Stop loss**: an order that closes your trade if price moves against you by a set amount. Only works if you leave it in place.
+- **Win rate**: the share of trades that make money. Means nothing without the payoff ratio.

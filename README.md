@@ -1,1 +1,187 @@
-# playsafe
+# trading-risk-guard
+
+A Claude skill that shows you how you could lose money trading, and the smallest change that stops it, before you risk real money.
+
+- It answers in plain words first, with the math underneath for anyone who wants it.
+- It works for people who have never traded, as well as for people with a spreadsheet of results.
+- It never tells you what to buy or sell, when to enter, or where price is going.
+
+## Why this exists
+
+Most retail traders lose money. These figures come from regulators and full market records, not surveys:
+
+- EU, 2018: 74 to 89 out of 100 retail CFD accounts lost money ([ESMA](https://www.esma.europa.eu/press-news/esma-news/esma-agrees-prohibit-binary-options-and-restrict-cfds-protect-retail-investors)).
+- Taiwan, 1992 to 2006: fewer than 1 in 100 day traders made money reliably after costs ([Barber et al.](https://www.sciencedirect.com/science/article/abs/pii/S1386418113000190)).
+- Brazil: 97 out of 100 people who day traded for more than 300 days lost money ([Chague et al.](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101)).
+
+- Experience alone did not fix it. Losing traders in Taiwan kept trading almost as often as winners.
+- So this skill works before the loss: it checks size, leverage, costs and the odds while there is still time to change them.
+
+Other trading skills help people find an edge. This one is only about not blowing up.
+
+## What it does
+
+- Checks risk per trade, position size, leverage and liquidation distance
+- Shows what losing streaks and drawdowns do to your account
+- Checks whether your win rate is enough for your payoff, after costs
+- Tells you whether a backtest or short track record proves anything yet
+- Walks first-timers through a readiness checklist and the real odds
+- Spots scam red flags
+- Notices when trading has turned into chasing losses, and points to help instead of tactics
+
+## What it will not do
+
+- Pick stocks, coins or funds, or say buy, sell or hold
+- Predict prices or give entries, exits or targets
+- Give strategies or signals, or tune backtests
+- Recommend brokers or exchanges
+- Give tax or legal advice
+- Guess. If it doesn't know, it says "I don't know".
+
+## What an answer looks like
+
+> **DANGER: your size is too big for an edge this small.**
+>
+> **Why**
+> - Winning 55% at 1:1 gives you about 0.10R per trade. That's a thin edge.
+> - At 5% risk, 8 losses in a row cost about 34% of your account.
+> - In a simulation of your numbers, 94 out of 100 runs fell 30% or more at some point.
+>
+> **Fix**
+> - Cut risk to 1% per trade. The same simulation then hits a 30% drop in fewer than 1 run in 100.
+> - Check again at 200 trades or more, to see if the 55% holds.
+>
+> **The numbers in detail**
+> - Expectancy: E = 0.55 x 1 - 0.45 x 1 = 0.10R. Kelly ceiling 10%; you are at half Kelly.
+> - Monte Carlo, 5,000 runs of 250 trades: 94% chance of a 30% drawdown at 5% risk, 0.1% at 1%.
+>
+> General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
+
+The rules behind every answer:
+- A bold verdict, **SAFE**, **WARNING** or **DANGER**, when you give numbers. "Short answer" for concept questions.
+- Short bullets, plain words, your own numbers. No emojis.
+- "The numbers in detail" only when calculations ran or you ask why.
+- Every number comes from a tested calculator or a cited source.
+
+## Animated charts
+
+When a picture helps a decision, the skill builds one as a single HTML file with a Replay button. No internet needed to view it.
+
+| | |
+|---|---|
+| ![Equity paths at 5% vs 1% risk](docs/images/fan.png) | ![Drawdown odds by risk per trade](docs/images/sizing.png) |
+| ![Win rate needed for each payoff](docs/images/breakeven.png) | ![Costs eating the edge](docs/images/costs.png) |
+| ![Gain needed after a loss](docs/images/recovery.png) | ![Losing streaks at different sizes](docs/images/streak.png) |
+| ![Distance to liquidation by leverage](docs/images/liquidation.png) | |
+
+## Install
+
+Replace `OWNER` with the GitHub account that hosts this repo.
+
+**Claude Code (plugin marketplace)**
+
+```bash
+claude plugin marketplace add OWNER/trading-risk-guard
+```
+
+```bash
+claude plugin install trading-risk-guard@trading-risk-guard
+```
+
+Or inside a session: `/plugin marketplace add OWNER/trading-risk-guard`, then `/plugin install trading-risk-guard@trading-risk-guard`.
+
+**Claude Code (manual)**
+
+```bash
+git clone https://github.com/OWNER/trading-risk-guard.git
+```
+
+```bash
+cp -r trading-risk-guard/skills/trading-risk-guard ~/.claude/skills/
+```
+
+**claude.ai**
+
+- Download `trading-risk-guard.zip` from the Releases page, or build it with `python3 tools/package.py`.
+- Go to Customize, then Skills, and upload the zip.
+- Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
+
+**Other agents (skills.sh)**
+
+```bash
+npx skills add https://github.com/OWNER/trading-risk-guard --skill trading-risk-guard
+```
+
+Then just ask, for example: "I risk 3% per trade and win 45% at 2:1. Is that ok?"
+
+## How it is built
+
+```
+skills/trading-risk-guard/
+  SKILL.md                 scope, answer shape, honesty and harm rules
+  references/              evidence, math, verdict rules, style, glossary, helplines, ...
+  scripts/risk_calc.py     calculators (standard library only)
+  scripts/make_visual.py   animated charts (standard library only)
+tests/                     unit tests for every calculator and chart
+evals/                     30 test prompts and an automatic grader
+map/index.html             interactive A3 map of the full validation pipeline
+```
+
+- The calculators use only the Python standard library, so they run on claude.ai and the API as well as in Claude Code.
+- Two popular online formulas are corrected rather than repeated: risk of ruin (often misused) and Kelly (often mistaken for position size). See `references/math.md`.
+- Verdict thresholds (for example, 5% risk per trade or more is DANGER) are design choices, written down in `references/verdict-rules.md` so they are easy to see and change.
+
+## The map
+
+- `map/index.html` is an interactive A3 map of a full strategy validation pipeline: edge, costs, walk-forward, win rate, payoff, expectancy, Kelly, risk of ruin and Monte Carlo.
+- It has what-if sliders, nine failure cases with fixes, and A3 JPG export.
+- Open it in a browser; it needs no internet.
+
+## Testing
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+```bash
+python3 evals/check_style.py --refs
+```
+
+```bash
+python3 evals/run_evals.py
+```
+
+- Unit tests check each calculator against worked numbers from the cited papers.
+- `check_style.py` checks answers and reference files for emojis, em dashes, banned filler words and long paragraphs.
+- `run_evals.py` sends 30 prompts through Claude Code with the plugin loaded and grades the answers: correct verdict, scope refusals, "I don't know" where it should, harm handling, and style. It needs the `claude` CLI signed in. Results go to `evals/results/summary.md`.
+
+## Known limits
+
+- No study measures how much moving stops or averaging down costs retail traders. The skill explains these with math and says it has no loss figure.
+- Broker loss disclosures change every quarter, so the skill gives ranges and tells you to check your own broker.
+- Help lines are verified for the US, UK, Australia and Thailand. Other countries get findahelpline.com.
+- Most of the loss studies use data from before zero-commission trading. The direction holds; the exact percentages may not.
+- It has not been tested whether animated charts help people understand risk better than text. The text always stands on its own.
+
+## Contributing
+
+- Keep it about loss prevention. Pull requests that add signals, strategies or product names will be closed.
+- Any new number needs a source in `references/evidence.md` or a tested calculator.
+- Run the tests and the style check before opening a pull request.
+- Help line updates are very welcome. Include the official source and the date you checked it.
+
+## If trading is hurting you
+
+- US: call or text 1-800-MY-RESET (1-800-697-3738)
+- UK: National Gambling Helpline, 0808 8020 133
+- Australia: 1800 858 858
+- Thailand: 1323
+- Elsewhere: [findahelpline.com](https://findahelpline.com)
+
+## License and disclaimer
+
+MIT. See [LICENSE](LICENSE).
+
+- This project is general education about risk. It is not financial, investment, tax or legal advice, and it does not know your situation.
+- It is built on an AI model, which can be wrong.
+- Trading, especially with leverage, can lose money fast. Only risk money you can afford to lose.

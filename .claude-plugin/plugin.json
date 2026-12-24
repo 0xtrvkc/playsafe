@@ -1,0 +1,17 @@
+{
+  "name": "trading-risk-guard",
+  "description": "Beginner-first trading risk checks: position size, leverage, losing streaks, costs and backtest trust. Helps people avoid or limit losses. Never gives buy or sell calls.",
+  "version": "0.1.0",
+  "author": {
+    "name": "trading-risk-guard contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "trading",
+    "risk management",
+    "position sizing",
+    "education",
+    "beginners"
+  ],
+  "icon": ".claude-plugin/icon.png"
+}

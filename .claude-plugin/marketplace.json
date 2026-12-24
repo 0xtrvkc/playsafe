@@ -1,0 +1,12 @@
+{
+  "name": "trading-risk-guard",
+  "description": "Marketplace for the trading-risk-guard skill.",
+  "owner": { "name": "trading-risk-guard contributors" },
+  "plugins": [
+    {
+      "name": "trading-risk-guard",
+      "source": "./",
+      "description": "Beginner-first trading risk checks. Helps people avoid or limit losses. Never gives buy or sell calls."
+    }
+  ]
+}

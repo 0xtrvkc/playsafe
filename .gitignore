@@ -1,0 +1,6 @@
+dist/
+__pycache__/
+*.pyc
+evals/results/*.md
+!evals/results/summary.md
+.DS_Store
