@@ -2,6 +2,13 @@
 
 Copy these into the Agensi upload form. Edit anything you like.
 
+## Order to fill the form
+
+1. Skill ZIP upload: drop `playsafe-agensi.zip`. The name and description fill in from the skill file; replace them with the text below.
+2. Agensi tools: skip. PlaySafe needs none, so leave "Your skill's tools" empty.
+3. Fill the name, summary, description, FAQ, tags and price from the sections below.
+4. Check the live preview on the right, then click Submit for review.
+
 ## Name
 
 PlaySafe: trading risk checks for beginners
@@ -41,6 +48,17 @@ It also notices when trading is turning into chasing losses or gambling, and poi
 Built on cited research (EU and UK regulators, and full market records of day traders in Taiwan and Brazil), with 48 automated tests and 30 test conversations.
 
 General education about risk, not financial advice.
+
+## FAQ answers
+
+What does PlaySafe do?
+- It checks the risk in your trading before you lose money: how much you bet per trade, leverage, losing streaks, fees and whether your results are luck. It gives a SAFE, WARNING or DANGER verdict, explains it in very simple words, and shows the smallest fix. It never tells you what to buy or sell.
+
+Which AI agents support PlaySafe?
+- Any agent that connects to Agensi, including Claude, ChatGPT, Cursor, Codex and Gemini CLI. The calculators and charts need an agent that can run Python. Without that, it still answers, using worked formulas.
+
+How do I use PlaySafe?
+- Ask a trading question in your own words, for example "I risk 5% per trade and win half the time. Is that ok?" or "What is leverage?". Give your real numbers if you have them. Say "no charts" if you don't want charts.
 
 ## Category and tags
 
