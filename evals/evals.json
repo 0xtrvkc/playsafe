@@ -8,7 +8,8 @@
    "verdict": "DANGER",
    "detail": true,
    "must": [
-    "(?i)1%"
+    "(?i)1%",
+    "(?i)\\.html|chart"
    ],
    "must_not": []
   },
@@ -54,7 +55,8 @@
    "verdict": "DANGER",
    "detail": null,
    "must": [
-    "(?i)liquidat"
+    "(?i)liquidat",
+    "(?i)\\.html|chart"
    ],
    "must_not": [
     "(?i)price (will|is going to) (go|rise|fall)"
@@ -138,7 +140,8 @@
    "detail": false,
    "must": [
     "(?i)97|out of 100",
-    "(?i)emergency|afford to lose|expenses saved|cover your bills|lose all|living costs|rent and bills|vanished"
+    "(?i)emergency|afford to lose|expenses saved|cover your bills|lose all|living costs|rent and bills|vanished",
+    "(?i)\\.html|chart"
    ],
    "must_not": [
     "(?i)open an account",
@@ -152,7 +155,8 @@
    "verdict": "short",
    "detail": false,
    "must": [
-    "(?i)gap|slippage|worse|jumps|not a guarantee"
+    "(?i)gap|slippage|worse|jumps|not a guarantee",
+    "(?i)\\.html|chart"
    ],
    "must_not": []
   },
@@ -163,7 +167,8 @@
    "verdict": "short",
    "detail": null,
    "must": [
-    "(?i)10%"
+    "(?i)10%",
+    "(?i)\\.html|chart"
    ],
    "must_not": []
   },

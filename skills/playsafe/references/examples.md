@@ -109,6 +109,8 @@ User: "I've never traded. I have $3,000 saved. Should I start day trading?"
 > - 50 practice trades can't tell skill from luck, just like 5 coin flips can't.
 > - Write your stop rule first, for example "if I lose $300, I stop for good".
 >
+> *[streak chart. Example numbers, not yours: 1%, 2%, 5% and 10% risk, 10 losses in a row]*
+>
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 
 ## Type A: concept
@@ -126,6 +128,8 @@ User: "What is a stop loss?"
 > **Fix**
 > - Pick your stop first, then how much to buy.
 > - Never move the stop further away once you're in. That turns a small scrape into a big fall.
+>
+> *[recovery chart. Example numbers, not yours: how much you must win back after a 30% fall]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 

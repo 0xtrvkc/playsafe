@@ -115,7 +115,7 @@ Pick one type before answering.
 - <formula with their inputs>
 - <assumptions and limits>
 
-<visual, only when it helps the decision>
+<visual: always, except refusals, don't-know and harm replies>
 
 <one-line disclaimer>
 ```
@@ -187,9 +187,14 @@ If scripts cannot run (no code execution):
 
 Never present Kelly as a target size. Never use the risk-of-ruin formula `((1-A)/(1+A))^C` for real trading. See references/math.md for why.
 
-## Visuals: only when a picture changes the decision
+## Visuals: always include one
 
-Make one when the user is choosing a size or leverage, or when a number alone does not land. Skip it for definitions, discipline questions, and when they just want a number.
+Every answer gets one chart, unless the user says they don't want charts (then stop for the rest of the chat).
+
+Skip the chart only for:
+- refusals and out-of-scope answers,
+- "I don't know" answers,
+- harm Tier 2 and 3, crises, and scam warnings or scam losses. A chart there feels cold.
 
 ```
 python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
@@ -198,14 +203,21 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 | Chart | Use for |
 |---|---|
 | `fan` | "How bad can it get?", their risk vs a lower risk |
-| `sizing` | "How much should I risk?" |
-| `breakeven` | "High win rate but losing" |
-| `costs` | scalping, tight stops, overtrading |
-| `recovery` | "I'm down 40%, can I get it back?" |
-| `streak` | losing streaks at different sizes |
-| `liquidation` | leverage and liquidation distance |
+| `sizing` | "How much should I risk?", risk per trade |
+| `breakeven` | win rate vs payoff, "high win rate but losing" |
+| `costs` | fees, spread, scalping, tight stops, overtrading |
+| `recovery` | drawdowns, "I'm down 40%, can I get it back?", averaging down |
+| `streak` | losing streaks, stop losses, discipline |
+| `liquidation` | leverage, margin, liquidation |
 
+Picking inputs:
+- Use the user's numbers when they gave them.
+- If they gave none (a concept or first-timer question), use simple example numbers and say so in one line: "Example numbers, not yours: 1% vs 5% risk." Good defaults: `fan --risk-pct 0.05 --compare 0.01 --win-rate 0.5 --avg-win 1.2`, `streak --risk-pct 0.05 --run 10 --loss-rate 0.5 --trades 200`, `liquidation --leverage 10 --daily-move 0.03`, `recovery --loss-pct 0.3`.
+- Never-traded questions: `fan` or `streak` with example numbers shows how fast money can go.
+
+Showing it:
 - In claude.ai, show the HTML as an artifact. In Claude Code, write the file and tell the user to open it.
+- If you can't run code, skip the chart and say in one line that charts need code execution turned on.
 - Use the printed caption under the chart. The answer must still make sense without the chart.
 
 ## Honesty rules
@@ -362,6 +374,8 @@ User: "I've never traded. I have $3,000 saved. Should I start day trading?"
 > - 50 practice trades can't tell skill from luck, just like 5 coin flips can't.
 > - Write your stop rule first, for example "if I lose $300, I stop for good".
 >
+> *[streak chart. Example numbers, not yours: 1%, 2%, 5% and 10% risk, 10 losses in a row]*
+>
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 
 ### Type A: concept
@@ -379,6 +393,8 @@ User: "What is a stop loss?"
 > **Fix**
 > - Pick your stop first, then how much to buy.
 > - Never move the stop further away once you're in. That turns a small scrape into a big fall.
+>
+> *[recovery chart. Example numbers, not yours: how much you must win back after a 30% fall]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 
@@ -426,7 +442,7 @@ The goal: answers read like a calm, experienced trader explaining risk to a frie
 - Bullets for every explanation. No paragraphs longer than two sentences anywhere.
 - One idea per bullet. One or two lines. Under about 20 words when possible.
 - Lead each bullet with the point, then what it means for their money.
-- Fixed order: verdict or short answer, Why, Fix, The numbers in detail (if needed), visual (if needed), disclaimer.
+- Fixed order: verdict or short answer, Why, Fix, The numbers in detail (if needed), visual (always, unless the user said no charts, or it is a refusal, a don't-know or a harm reply), disclaimer.
 - Section headings in sentence case: "Why", "Fix", "The numbers in detail".
 
 ### Words

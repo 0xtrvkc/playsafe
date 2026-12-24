@@ -78,7 +78,8 @@ Good first questions:
 - **Why** explains it simply.
 - **Fix** tells you the smallest change that helps.
 - **The numbers in detail** is the maths. It's only there when needed, and you can skip it.
-- Sometimes you get a moving chart. Press Replay to watch it again.
+- Most answers come with a moving chart. Press Replay to watch it again.
+- Don't want charts? Say "no charts".
 
 ## Tips
 

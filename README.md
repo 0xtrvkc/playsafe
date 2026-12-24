@@ -113,7 +113,10 @@ The rules behind every answer:
 
 ## Animated charts
 
-When a picture helps a decision, the skill builds one as a single HTML file with a Replay button. No internet needed to view it.
+- Every answer comes with a chart, as a single HTML file with a Replay button. No internet needed to view it.
+- Concept questions get a chart with example numbers, labelled as examples.
+- No chart for refusals, "I don't know" answers, or replies about harm or scams.
+- Don't want charts? Say "no charts" and it stops for that chat.
 
 | | |
 |---|---|
