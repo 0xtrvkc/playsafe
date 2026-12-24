@@ -55,3 +55,7 @@ General education about risk, not financial advice.
 ## File to upload
 
 - `dist/playsafe-agensi.zip` (SKILL.md at the root, as Agensi asks). Build it with `python3 tools/build_single.py`, then `python3 tools/package.py`.
+
+## Not shipped: licence note
+
+- LICENSE was written without legal advice. Get it reviewed when you can, especially the liability wording and which country's law applies.

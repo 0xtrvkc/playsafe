@@ -1714,9 +1714,6 @@ if __name__ == "__main__":
 PlaySafe - Proprietary License
 Copyright (c) 2026 Sirapob Dangpad. All rights reserved.
 
-[LAWYER TO REVIEW: this text is a placeholder written without legal advice.
-Have it checked, and completed, before you sell PlaySafe.]
-
 1. This software, its instructions, reference texts, charts and
    documentation ("PlaySafe") are the property of Sirapob Dangpad.
 
@@ -1735,9 +1732,8 @@ Have it checked, and completed, before you sell PlaySafe.]
    which can be wrong.
 
 5. No warranty. PlaySafe is provided "as is", without warranty of any
-   kind. Sirapob Dangpad is not liable for any loss, including trading
-   losses, arising from its use. [LAWYER: limits of liability and
-   governing law for your country go here.]
+   kind. To the fullest extent the law allows, Sirapob Dangpad is not
+   liable for any loss, including trading losses, arising from its use.
 
 Contact: cryptotrvkc@gmail.com
 ```
