@@ -30,7 +30,8 @@ import risk_calc as rc  # noqa: E402
 
 W, H = 760, 420
 M = dict(l=70, r=24, t=22, b=56)
-NAVY, BLUE, RED, GREEN, AMBER, GREY = "#1F3864", "#2F5597", "#C00000", "#548235", "#BF8F00", "#7F7F7F"
+# calm palette: lake, sage, sand and clay instead of alarm colours
+NAVY, BLUE, RED, GREEN, AMBER, GREY = "#3F6166", "#6A9AA8", "#C27C6B", "#7FA383", "#D2A962", "#9AA5A6"
 
 
 def esc(s):
@@ -126,7 +127,7 @@ def legend(items, x, y):
         yy = y + i * 18
         da = ' stroke-dasharray="5 4"' if dash else ""
         out.append(f'<line x1="{x}" x2="{x + 22}" y1="{yy}" y2="{yy}" stroke="{col}" stroke-width="2.5"{da}/>')
-        out.append(label(x + 28, yy + 4, txt, "#262626", cls="tick"))
+        out.append(label(x + 28, yy + 4, txt, "#3D4A4F", cls="tick"))
     return "".join(out)
 
 
@@ -167,12 +168,12 @@ def chart_fan(a):
         g = [f'<g clip-path="url(#{cid})">']
         up = [(t, b3) for t, b1, b2, b3 in band]
         dn = [(t, b1) for t, b1, b2, b3 in reversed(band)]
-        g.append(fade(f'<path d="{f.path(up)} L{f.path(dn)[1:]} Z" fill="{BLUE}" opacity=".12"/>', 2.6))
+        g.append(fade(f'<path d="{f.path(up)} L{f.path(dn)[1:]} Z" fill="{BLUE}" opacity=".16"/>', 3.0))
         col = RED if idx == 0 and mc["prob_hit_drawdown_limit"] > 0.05 else BLUE
         for i, p in enumerate(paths[:40]):
             pts = [(t, v) for t, v in enumerate(p) if t % 2 == 0 or t == len(p) - 1]
-            g.append(line(f.path(pts), col, 1, delay=0.05 * i, dur=1.2, extra='opacity=".45"'))
-        g.append(line(f.path([(b[0], b[2]) for b in band]), NAVY, 2.6, delay=2.4, dur=0.8))
+            g.append(line(f.path(pts), col, 1, delay=0.07 * i, dur=1.8, extra='opacity=".35"'))
+        g.append(line(f.path([(b[0], b[2]) for b in band]), NAVY, 2.6, delay=3.0, dur=1.2))
         y = f.Y(1 - a.dd_limit)
         g.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-dasharray="6 4" stroke-width="1.5"/>')
         g.append("</g>")
@@ -262,12 +263,12 @@ def chart_costs(a):
     for i, (name, val, b0, b1, col) in enumerate(steps):
         cx = f.pl + (i + 0.5) * (f.pr - f.pl) / n
         y0, y1 = f.Y(b1), f.Y(b0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" class="grow" style="animation-delay:{0.35 * i:.2f}s"/>')
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" rx="6" class="grow" style="animation-delay:{0.35 * i:.2f}s"/>')
         txt = f"{val:+.3f}R" if 0 < i < n - 1 else f"{val:.3f}R"
-        body.append(fade(label(cx, y0 - 6, txt, "#262626", "middle", "tick", "700"), 0.35 * i + 0.4))
-        body.append(label(cx, f.pb + 18, name, "#404040", "middle", "tick"))
+        body.append(fade(label(cx, y0 - 6, txt, "#3D4A4F", "middle", "tick", "700"), 0.35 * i + 0.4))
+        body.append(label(cx, f.pb + 18, name, "#5B686C", "middle", "tick"))
     zy = f.Y(0)
-    body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{zy:.1f}" y2="{zy:.1f}" stroke="#262626" stroke-width="1"/>')
+    body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{zy:.1f}" y2="{zy:.1f}" stroke="#3D4A4F" stroke-width="1"/>')
     share = (gross - net) / gross if gross > 0 else 0
     cap = f"Costs take {share * 100:.0f}% of your edge: {gross:.3f}R before costs becomes {net:.3f}R after."
     return "".join(body), cap, f"1R = your stop distance ({a.stop:g}). The tighter the stop, the bigger the same fee looks."
@@ -282,7 +283,7 @@ def chart_recovery(a):
         g = l / (1 - l)
         x, y = f.X(l), f.Y(g)
         body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{RED}"/>'
-                         + label(x - 6, y - 10, f"-{l * 100:.0f}% needs +{g * 100:.0f}%", "#262626", "end", "tick"), 0.5 + 0.3 * i))
+                         + label(x - 6, y - 10, f"-{l * 100:.0f}% needs +{g * 100:.0f}%", "#3D4A4F", "end", "tick"), 0.5 + 0.3 * i))
     if a.loss_pct is not None:
         g = a.loss_pct / (1 - a.loss_pct)
         x, y = f.X(a.loss_pct), f.Y(g)
@@ -330,7 +331,7 @@ def chart_liquidation(a):
     f = Frame(0, n, -depth, 0, xfmt=lambda v: "", yfmt=lambda v: f"{abs(v) * 100:.0f}%" if abs(v) < 1e-9 else f"{v * 100:.0f}%", ylabel="Price move against you")
     f.xt = []
     body = [f.axes()]
-    dur = 4.0
+    dur = 5.0
     # moving price line sweeping down
     body.append(f'<g class="sweep" style="--y0:{f.Y(0):.1f}px;--y1:{f.Y(f.y0):.1f}px;animation-duration:{dur}s">'
                 f'<line x1="{f.pl}" x2="{f.pr}" y1="0" y2="0" stroke="{NAVY}" stroke-width="2"/>'
@@ -343,15 +344,15 @@ def chart_liquidation(a):
         beyond = d > depth
         y = f.Y(-d)
         t_hit = dur * min(1, d / -f.y0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{BLUE}" opacity="{0.55 if mine else 0.25}"/>')
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{BLUE}" rx="6" opacity="{0.55 if mine else 0.25}"/>')
         if beyond:
-            body.append(label(cx, f.pb - 10, "(off the chart)", "#262626", "middle", "tick"))
+            body.append(label(cx, f.pb - 10, "(off the chart)", "#3D4A4F", "middle", "tick"))
         else:
             body.append(f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="{3 if mine else 2}"/>')
             body.append(f'<g class="pop" style="animation-delay:{t_hit:.2f}s">'
                         + label(cx, y + 16, "liquidated", RED, "middle", "tick", "700") + "</g>")
-        body.append(label(cx, f.pb + 18, f"{L:g}x" + (" (you)" if mine else ""), NAVY if mine else "#404040", "middle", "tick", "700" if mine else None))
-        body.append(label(cx, (f.pb - 28) if beyond else (y - 6), f"-{d * 100:.1f}%", "#262626", "middle", "tick", "700"))
+        body.append(label(cx, f.pb + 18, f"{L:g}x" + (" (you)" if mine else ""), NAVY if mine else "#5B686C", "middle", "tick", "700" if mine else None))
+        body.append(label(cx, (f.pb - 28) if beyond else (y - 6), f"-{d * 100:.1f}%", "#3D4A4F", "middle", "tick", "700"))
     if a.daily_move:
         y = f.Y(-a.daily_move)
         body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{AMBER}" stroke-dasharray="6 4" stroke-width="1.8"/>')
@@ -373,25 +374,26 @@ CHARTS = {
 }
 
 CSS = """
-*{box-sizing:border-box}body{margin:0;background:#F2F2F2;font:14px Arial,Helvetica,sans-serif;color:#1a1a1a}
-.card{max-width:820px;margin:18px auto;background:#fff;border:1px solid #BFBFBF}
-.hd{background:#1F3864;color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
-.hd h1{font-size:17px;margin:0;flex:1;font-weight:700}
-.hd button{font:700 13px Arial;background:#fff;color:#1F3864;border:0;padding:6px 12px;cursor:pointer;border-radius:2px}
-.cap{padding:10px 16px 2px;font-size:15px;line-height:1.45;font-weight:700;color:#262626}
-.sub{padding:0 16px 8px;color:#595959;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;background:#EEF2EE;font:14px "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;color:#33413F}
+.card{max-width:820px;margin:22px auto;background:#FBFAF6;border:1px solid #DCE3DD;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(63,97,102,.08)}
+.hd{background:linear-gradient(120deg,#7FA6A3,#9BBBB0);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.hd h1{font-size:17px;margin:0;flex:1;font-weight:600;letter-spacing:.1px}
+.hd button{font:600 13px inherit;font-family:inherit;background:rgba(255,255,255,.9);color:#3F6166;border:0;padding:6px 14px;cursor:pointer;border-radius:20px}
+.cap{padding:14px 18px 2px;font-size:15px;line-height:1.5;font-weight:600;color:#33413F}
+.sub{padding:0 18px 8px;color:#6D7B7C;font-size:13px;line-height:1.45}
 svg{display:block;width:100%;height:auto}
-.plot{fill:#fff;stroke:#D9D9D9}.grid{stroke:#ECECEC}.axis{stroke:#7F7F7F}
-.tick{font-size:11.5px;fill:#404040}.lab{font-size:12.5px;fill:#404040}.note{font-size:13px}.ptitle{font-size:14px;font-weight:700}
-.ft{padding:6px 16px 10px;color:#7F7F7F;font-size:11.5px;border-top:1px solid #ECECEC}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease-out forwards}
-.fade{opacity:0;animation:fade .6s ease-out forwards}
-.grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .5s ease-out forwards}
-.pop{opacity:0;animation:fade .25s ease-out forwards}
-.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-in-out 3s infinite}
-.sweep{animation:sweep 4s cubic-bezier(.4,0,.6,1) forwards;transform:translateY(var(--y0))}
+.plot{fill:#FFFFFF;stroke:#E3E8E2}.grid{stroke:#EEF1EC}.axis{stroke:#B9C3C0}
+.tick{font-size:11.5px;fill:#5B686C}.lab{font-size:12.5px;fill:#5B686C}.note{font-size:13px}.ptitle{font-size:14px;font-weight:600}
+.ft{padding:8px 18px 12px;color:#8C9798;font-size:11.5px;border-top:1px solid #E8ECE6}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2s cubic-bezier(.45,0,.25,1) forwards;stroke-linecap:round;stroke-linejoin:round}
+.fade{opacity:0;animation:fade 1s ease-in-out forwards}
+.grow{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.45,0,.25,1) forwards}
+.pop{opacity:0;animation:fade .6s ease-in-out forwards}
+.pulse{transform-box:fill-box;transform-origin:center;animation:breathe 4s ease-in-out 3.5s infinite}
+.sweep{animation:sweep 5s cubic-bezier(.45,0,.55,1) forwards;transform:translateY(var(--y0))}
 @keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}@keyframes grow{to{transform:scaleY(1)}}
-@keyframes pulse{50%{transform:scale(1.35)}}@keyframes sweep{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
+@keyframes breathe{50%{transform:scale(1.18);opacity:.75}}@keyframes sweep{from{transform:translateY(var(--y0))}to{transform:translateY(var(--y1))}}
 @media (prefers-reduced-motion:reduce){.draw,.fade,.grow,.pop,.pulse,.sweep{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 """
 
