@@ -17,15 +17,17 @@ Fill the form top to bottom. Each heading below is a field on the form.
 ## Screenshots (in this order; the first is the cover)
 
 1. `docs/agensi/screenshot-0-cover.png`
-2. `docs/agensi/screenshot-1-chart-fan.png`
-3. `docs/agensi/screenshot-2-answer-danger.png`
+2. `docs/agensi/screenshot-1-answer-danger.png`
+3. `docs/agensi/screenshot-2-chart-fan.png`
 4. `docs/agensi/screenshot-3-answer-beginner.png`
 5. `docs/agensi/screenshot-4-chart-liquidation.png`
 6. `docs/agensi/screenshot-5-answer-refusal.png`
 
+- All of these come from real runs of PlaySafe in Claude Code, saved in `docs/agensi/runs/`. The question, the tool calls, the answer and the charts are exactly what the skill produced.
+
 ## Demo video
 
-- Upload `docs/agensi/demo.mp4` (33 seconds, no sound).
+- Upload `docs/agensi/demo.mp4` (41 seconds, no sound): the question typed into Claude Code, the skill's real tool calls, its real answer, then the chart it drew.
 
 ## Skill Name
 
@@ -266,4 +268,4 @@ Runs offline. It needs no accounts, keys or internet access, and it never connec
 ## Rebuilding these files
 
 - Zip: `python3 tools/build_single.py`, then `python3 tools/package.py`.
-- Logo, screenshots and video: `python3 tools/make_store_assets.py --video`.
+- Logo, screenshots and video: `python3 tools/make_store_assets.py --video`. Add `--capture` to ask Claude Code the questions again first.

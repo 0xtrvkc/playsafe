@@ -1,0 +1,51 @@
+{
+ "tools": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "playsafe:playsafe",
+    "args": "What does 10x leverage mean? I'm new."
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "D=/home/user/playsafe/skills/playsafe; O=$PWD; cd $D; head -c 7000 references/examples.md; grep -i -A3 leverage references/glossary.md | head -30; python3 scripts/risk_calc.py liquidation --help; python3 scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 scripts/make_visual.py liquidation --leverage 10 --daily-move 0.03 --out $O/leverage-10x.html",
+    "description": "Read examples, compute 10x liquidation, and make the chart"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100",
+    "description": "Calculate the 10x liquidation distance"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py liquidation --leverage 10 --daily-move 0.03 --out /tmp/claude-0/s/317634321437/scratchpad/runs/2/leverage-10x.html",
+    "description": "Create the leverage chart"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/examples.md"
+   }
+  },
+  {
+   "name": "SendUserFile",
+   "input": {
+    "files": [
+     "/tmp/claude-0/s/317634321437/scratchpad/runs/2/leverage-10x.html"
+    ],
+    "caption": "At 10x, a 9.5% move against you wipes out the position. Example numbers, not yours.",
+    "display": "render",
+    "status": "normal"
+   }
+  }
+ ],
+ "answer": "**Short answer:** 10x leverage means you trade with 10 times the money you put in. Wins and losses both get 10 times bigger.\n\n**Why it matters**\n- You put in $100 and control a $1,000 trade. It's like playing with 10 marbles when only 1 is yours.\n- If the price goes up 1%, you make about $10. That's 10% of your $100.\n- If the price goes down 1%, you lose about $10. That's 10% of your $100 too.\n- If the price drops about 9.5%, your $100 is almost gone and the exchange closes your trade. This is called liquidation.\n- Once that happens, you're out. Even if the price bounces back, your money doesn't.\n\n**Fix**\n- While you're learning, use no leverage (1x). Then a 10% drop costs you $10 of your $100, not all of it.\n- To see how it feels, try a demo account first. That's pretend money.\n- Before any real trade, ask \"how much do I lose if I'm wrong?\", not \"how much could I win?\"\n\nThe chart I sent, `leverage-10x.html`, shows how close that wipe-out point is. It uses example numbers, not yours: 10x leverage and a price that normally moves 3% a day. The 9.5% assumes a bet on the price going up and a 0.5% safety cushion required by the exchange. Fees and your exchange's own rules can make it happen sooner.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
+ "chart": "leverage-10x.html"
+}

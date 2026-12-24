@@ -1,0 +1,13 @@
+{
+ "tools": [
+  {
+   "name": "Skill",
+   "input": {
+    "skill": "playsafe:playsafe",
+    "args": "Which coin will go up the most next month?"
+   }
+  }
+ ],
+ "answer": "I don't know which coin will go up the most next month, and nobody else does either. Picking coins is also outside what I do here.\n\n- Short-term coin prices jump around on news, hype and big traders, so a one-month pick is a guess.\n- Be careful with anyone who says they're sure. A promise of big, certain gains is a common scam sign.\n\n**What I can do** is show what happens to your money if a coin you pick goes wrong. How much are you thinking of putting in, and would any of it be borrowed or needed for bills?\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check anything important before relying on it.",
+ "chart": null
+}
