@@ -102,6 +102,7 @@ The rules behind every answer:
 ## Animated charts
 
 - Every answer comes with a chart, as a single HTML file with a Replay button. No internet needed to view it.
+- Each chart has two buttons: "What happens now" and "With the suggested fix". Both use the same axes, each switch replays the animation, and a strip shows the key number before and after.
 - Concept questions get a chart with example numbers, labelled as examples.
 - No chart for refusals, "I don't know" answers, or replies about harm or scams.
 - Don't want charts? Say "no charts" and it stops for that chat.

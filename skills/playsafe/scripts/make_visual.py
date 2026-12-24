@@ -16,8 +16,13 @@ Charts
   streak      what a losing streak does at 1%, 2%, 5%, 10% risk
   liquidation how far price can move before each leverage is liquidated
 
-Every chart has a Replay button and a one-line caption that says what to
-look at. Motion is skipped for people who set "reduce motion" on their device.
+Every chart draws two scenes on the same axes: "What happens now" (the
+user's numbers) and "With the suggested fix" (the one change PlaySafe
+suggests, set with the --fix-* options or sensible defaults). Buttons switch
+between them, each switch replays the animation, and a strip shows the key
+number before and after. Open the file with #fix to start on the fix, or
+#auto to switch every few seconds. Motion is skipped for people who set
+"reduce motion" on their device.
 """
 import argparse
 import html
@@ -136,115 +141,135 @@ P1 = lambda v: f"{v * 100:.1f}%"
 
 
 # ---------------------------------------------------------------- charts
+#
+# Each chart is drawn twice: "now" (the user's numbers) and "fix" (the change
+# PlaySafe suggests). Both scenes share the same axes, so switching between them
+# shows the real difference. A chart function gets (a, o, mode): a = the numbers
+# for this scene, o = the other scene's numbers (or None), mode = "now" or "fix".
+# It returns (svg body, caption, sub-caption, key), where key = (metric, value).
 
-def chart_fan(a):
-    risks = [a.risk_pct, a.compare]
-    panels = []
-    stats = []
-    w = W // 2
-    for idx, risk in enumerate(risks):
-        mc = rc.montecarlo(risk, win_rate=a.win_rate, avg_win=a.avg_win, avg_loss=a.avg_loss,
-                           horizon=a.horizon, sims=1500, dd_limit=a.dd_limit, seed=a.seed, keep_paths=1500)
-        paths = mc.pop("paths")
-        stats.append(mc)
-        steps = a.horizon
-        band = []
-        for t in range(0, steps + 1, max(1, steps // 50)):
-            col = sorted(p[min(t, len(p) - 1)] for p in paths)
-            band.append((t, col[int(0.05 * len(col))], col[len(col) // 2], col[int(0.95 * len(col)) - 1]))
-        panels.append((risk, paths, band, mc))
-    lo = min(min(b[1] for b in p[2]) for p in panels)
-    hi = max(max(b[3] for b in p[2]) for p in panels)
+WHO = {"now": "You", "fix": "With the fix"}
+_MC = {}
+
+
+def mc_cached(risk, a, sims=1500, keep=0):
+    k = (risk, a.win_rate, a.avg_win, a.avg_loss, a.horizon, a.dd_limit, a.seed, sims, keep)
+    if k not in _MC:
+        _MC[k] = rc.montecarlo(risk, win_rate=a.win_rate, avg_win=a.avg_win, avg_loss=a.avg_loss,
+                               horizon=a.horizon, sims=sims, dd_limit=a.dd_limit, seed=a.seed, keep_paths=keep)
+    return dict(_MC[k])
+
+
+def fan_band(risk, a):
+    mc = mc_cached(risk, a, keep=1500)
+    paths = mc.pop("paths")
+    band = []
+    for t in range(0, a.horizon + 1, max(1, a.horizon // 50)):
+        col = sorted(p[min(t, len(p) - 1)] for p in paths)
+        band.append((t, col[int(0.05 * len(col))], col[len(col) // 2], col[int(0.95 * len(col)) - 1]))
+    return paths, band, mc
+
+
+def chart_fan(a, o, mode):
+    paths, band, mc = fan_band(a.risk_pct, a)
+    lo = min(b[1] for b in band)
+    hi = max(b[3] for b in band)
+    if o is not None:
+        _, ob, _ = fan_band(o.risk_pct, o)
+        lo, hi = min(lo, min(b[1] for b in ob)), max(hi, max(b[3] for b in ob))
     lo, hi = max(0.05, min(lo, 1 - a.dd_limit) * 0.9), hi * 1.08
-    body = []
-    for idx, (risk, paths, band, mc) in enumerate(panels):
-        f = Frame(0, a.horizon, lo, hi, w=w, ox=idx * w, xfmt=lambda v: f"{v:.0f}",
-                  yfmt=lambda v: f"{v * 100:.0f}", xlabel="Trade number",
-                  ylabel="Account (start = 100)" if idx == 0 else "",
-                  m=dict(l=62 if idx == 0 else 44, r=14, t=40, b=56), ylog=True)
-        body.append(f.axes())
-        cid = f"c{idx}"
-        body.append(f'<clipPath id="{cid}"><rect x="{f.pl}" y="{f.pt}" width="{f.pr - f.pl}" height="{f.pb - f.pt}"/></clipPath>')
-        g = [f'<g clip-path="url(#{cid})">']
-        up = [(t, b3) for t, b1, b2, b3 in band]
-        dn = [(t, b1) for t, b1, b2, b3 in reversed(band)]
-        g.append(fade(f'<path d="{f.path(up)} L{f.path(dn)[1:]} Z" fill="{BLUE}" opacity=".16"/>', 3.0))
-        col = RED if idx == 0 and mc["prob_hit_drawdown_limit"] > 0.05 else BLUE
-        for i, p in enumerate(paths[:40]):
-            pts = [(t, v) for t, v in enumerate(p) if t % 2 == 0 or t == len(p) - 1]
-            g.append(line(f.path(pts), col, 1, delay=0.07 * i, dur=1.8, extra='opacity=".35"'))
-        g.append(line(f.path([(b[0], b[2]) for b in band]), NAVY, 2.6, delay=3.0, dur=1.2))
-        y = f.Y(1 - a.dd_limit)
-        g.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-dasharray="6 4" stroke-width="1.5"/>')
-        g.append("</g>")
-        body += g
-        body.append(label(f.pr - 4, y - 5, f"-{a.dd_limit * 100:.0f}% line", RED, "end", "tick"))
-        title = f"Risk {P1(risk)} per trade" + (" (yours)" if idx == 0 else " (lower)")
-        body.append(label(f.pl, f.oy + 26, title, NAVY, cls="ptitle"))
-        body.append(fade(label(f.pl + 8, f.pt + 18, f"{mc['prob_hit_drawdown_limit'] * 100:.0f} in 100 runs hit the -{a.dd_limit * 100:.0f}% line", col, weight="700"), 2.8))
-    s0, s1 = stats
-    cap = (f"Same trades, two sizes. At {P1(a.risk_pct)} risk, {s0['prob_hit_drawdown_limit'] * 100:.0f} in 100 runs "
-           f"fall {a.dd_limit * 100:.0f}% or more; at {P1(a.compare)}, {s1['prob_hit_drawdown_limit'] * 100:.0f} in 100.")
-    return "".join(body), cap, "Each thin line is one possible future of your account. Dark line = middle outcome, shaded = 90% of outcomes. Log scale: equal steps are equal % changes."
+    f = Frame(0, a.horizon, lo, hi, xfmt=lambda v: f"{v:.0f}", yfmt=lambda v: f"{v * 100:.0f}",
+              xlabel="Trade number", ylabel="Account (start = 100)", m=dict(l=70, r=24, t=40, b=56), ylog=True)
+    hit = mc["prob_hit_drawdown_limit"]
+    col = RED if hit > 0.05 else (BLUE if mode == "now" else GREEN)
+    body = [f.axes(), f'<clipPath id="cf"><rect x="{f.pl}" y="{f.pt}" width="{f.pr - f.pl}" height="{f.pb - f.pt}"/></clipPath>',
+            '<g clip-path="url(#cf)">']
+    up = [(t, b3) for t, b1, b2, b3 in band]
+    dn = [(t, b1) for t, b1, b2, b3 in reversed(band)]
+    body.append(fade(f'<path d="{f.path(up)} L{f.path(dn)[1:]} Z" fill="{col}" opacity=".13"/>', 2.6))
+    for i, pth in enumerate(paths[:50]):
+        pts = [(t, v) for t, v in enumerate(pth) if t % 2 == 0 or t == len(pth) - 1]
+        body.append(line(f.path(pts), col, 1, delay=0.045 * i, dur=1.6, extra='opacity=".35"'))
+    body.append(line(f.path([(b[0], b[2]) for b in band]), NAVY, 2.8, delay=2.6, dur=1.1))
+    y = f.Y(1 - a.dd_limit)
+    body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-dasharray="6 4" stroke-width="1.6"/></g>')
+    body.append(label(f.pr - 6, y - 6, f"-{a.dd_limit * 100:.0f}% line", RED, "end", "tick", "700"))
+    body.append(label(f.pl, f.oy + 26, f"{WHO[mode]}: risk {P1(a.risk_pct)} per trade", NAVY, cls="ptitle"))
+    body.append(fade(label(f.pl + 10, f.pt + 20, f"{hit * 100:.0f} in 100 runs hit the -{a.dd_limit * 100:.0f}% line", col, weight="800"), 2.4))
+    cap = (f"At {P1(a.risk_pct)} risk, {hit * 100:.0f} in 100 runs fall {a.dd_limit * 100:.0f}% or more within {a.horizon} trades. "
+           f"The middle result is {mc['median_end_return'] * 100:+.0f}%.")
+    sub = "Each thin line is one possible future of your account. Dark line = middle outcome, shaded = 90% of outcomes. Log scale."
+    return "".join(body), cap, sub, (f"Chance of a {a.dd_limit * 100:.0f}% fall", f"{hit * 100:.0f} in 100")
 
 
-def chart_sizing(a):
+def chart_sizing(a, o, mode):
     grid = [0.0025, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10]
-    res = [rc.montecarlo(r, win_rate=a.win_rate, avg_win=a.avg_win, avg_loss=a.avg_loss,
-                         horizon=a.horizon, sims=1200, dd_limit=a.dd_limit, seed=a.seed) for r in grid]
+    res = [mc_cached(r, a, sims=1200) for r in grid]
     f = Frame(0, 0.10, 0, 1, xfmt=P0, yfmt=P0, xlabel="Risk per trade (share of account lost if the stop is hit)",
               ylabel="Chance / size")
     hit = [(g, r["prob_hit_drawdown_limit"]) for g, r in zip(grid, res)]
     dd = [(g, r["p95_max_drawdown"]) for g, r in zip(grid, res)]
-    body = [f.axes(), line(f.path(hit), RED, 2.6, 0.2, 1.6), line(f.path(dd), BLUE, 2.2, 0.6, 1.6, extra='stroke-dasharray="1"')]
+    body = [f.axes(), line(f.path(hit), RED, 2.6, 0.2, 1.4), line(f.path(dd), BLUE, 2.2, 0.5, 1.4, extra='stroke-dasharray="1"')]
     for g, v in hit:
-        body.append(fade(f'<circle cx="{f.X(g):.1f}" cy="{f.Y(v):.1f}" r="3" fill="{RED}"/>', 1.6))
-    you = rc.montecarlo(a.risk_pct, win_rate=a.win_rate, avg_win=a.avg_win, avg_loss=a.avg_loss,
-                        horizon=a.horizon, sims=2000, dd_limit=a.dd_limit, seed=a.seed)
+        body.append(fade(f'<circle cx="{f.X(g):.1f}" cy="{f.Y(v):.1f}" r="3" fill="{RED}"/>', 1.4))
+    you = mc_cached(a.risk_pct, a, sims=2000)
+    p = you["prob_hit_drawdown_limit"]
+    col = NAVY if mode == "now" else GREEN
+    if o is not None:
+        op = mc_cached(o.risk_pct, o, sims=2000)["prob_hit_drawdown_limit"]
+        body.append(f'<circle cx="{f.X(min(o.risk_pct, 0.10)):.1f}" cy="{f.Y(op):.1f}" r="7" fill="none" stroke="{GREY}" stroke-width="2" stroke-dasharray="3 2"/>')
     x = f.X(min(a.risk_pct, 0.10))
-    body.append(fade(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{f.pt}" y2="{f.pb}" stroke="{NAVY}" stroke-width="1.5" stroke-dasharray="4 3"/>'
-                     f'<circle cx="{x:.1f}" cy="{f.Y(you["prob_hit_drawdown_limit"]):.1f}" r="7" fill="none" stroke="{NAVY}" stroke-width="2.5" class="pulse"/>'
-                     + label(x + (-10 if a.risk_pct > 0.05 else 10), f.Y(0.06), f"You: {P1(a.risk_pct)}", NAVY, "end" if a.risk_pct > 0.05 else "start", weight="700"), 2.2))
+    right = a.risk_pct > 0.05
+    body.append(fade(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{f.pt}" y2="{f.pb}" stroke="{col}" stroke-width="1.8" stroke-dasharray="4 3"/>'
+                     f'<circle cx="{x:.1f}" cy="{f.Y(p):.1f}" r="8" fill="{col}" class="pulse"/>'
+                     + label(x + (-10 if right else 10), f.Y(0.06), f"{WHO[mode]}: {P1(a.risk_pct)}", col, "end" if right else "start", weight="800"), 1.8))
     body.append(legend([(f"Chance of falling {a.dd_limit * 100:.0f}% or more", RED, False),
                         ("Bad-case drawdown (worst 1 in 20)", BLUE, False)], f.pl + 16, f.pt + 44))
-    cap = (f"At {P1(a.risk_pct)} risk, about {you['prob_hit_drawdown_limit'] * 100:.0f} in 100 runs fall "
-           f"{a.dd_limit * 100:.0f}% or more within {a.horizon} trades. The curve gets steep fast.")
-    return "".join(body), cap, "Same win rate and payoff at every point. Only the size changes."
+    cap = f"At {P1(a.risk_pct)} risk, about {p * 100:.0f} in 100 runs fall {a.dd_limit * 100:.0f}% or more within {a.horizon} trades."
+    return "".join(body), cap, "Same win rate and payoff at every point. Only the size changes.", (
+        f"Chance of a {a.dd_limit * 100:.0f}% fall", f"{p * 100:.0f} in 100")
 
 
-def chart_breakeven(a):
-    f = Frame(0, 4.0, 0, 1, xfmt=lambda v: f"{v:g}", yfmt=P0, xlabel="Payoff: average win / average loss",
-              ylabel="Win rate")
+def chart_breakeven(a, o, mode):
+    f = Frame(0, 4.0, 0, 1, xfmt=lambda v: f"{v:g}", yfmt=P0, xlabel="Payoff: average win / average loss", ylabel="Win rate")
     bs = [0.05 + i * 0.02 for i in range(198)]
     gross = [(b, 1 / (1 + b)) for b in bs]
     net = [(b, (1 + a.cost) / (1 + b)) for b in bs]
     top = [(b, 1) for b in reversed(bs)]
     body = [f.axes(),
-            fade(f'<path d="{f.path(net)} L{f.path(top)[1:]} Z" fill="{GREEN}" opacity=".10"/>', 1.4),
-            fade(f'<path d="{f.path(net)} L{f.X(bs[-1]):.1f},{f.Y(0):.1f} L{f.X(bs[0]):.1f},{f.Y(0):.1f} Z" fill="{RED}" opacity=".07"/>', 1.4),
-            line(f.path(gross), GREY, 1.6, 0.1, 1.3, extra='stroke-dasharray="5 4"'),
-            line(f.path(net), RED, 2.6, 0.4, 1.4),
-            fade(label(f.X(3.0), f.Y(0.75), "Makes money", GREEN, weight="700") + label(f.X(0.5), f.Y(0.12), "Loses money", RED, weight="700"), 1.6)]
+            fade(f'<path d="{f.path(net)} L{f.path(top)[1:]} Z" fill="{GREEN}" opacity=".10"/>', 1.2),
+            fade(f'<path d="{f.path(net)} L{f.X(bs[-1]):.1f},{f.Y(0):.1f} L{f.X(bs[0]):.1f},{f.Y(0):.1f} Z" fill="{RED}" opacity=".07"/>', 1.2),
+            line(f.path(gross), GREY, 1.6, 0.1, 1.2, extra='stroke-dasharray="5 4"'),
+            line(f.path(net), RED, 2.6, 0.3, 1.2),
+            fade(label(f.X(3.0), f.Y(0.75), "Makes money", GREEN, weight="700") + label(f.X(0.5), f.Y(0.12), "Loses money", RED, weight="700"), 1.4)]
     b = a.avg_win / a.avg_loss
     e = rc.expectancy(a.win_rate, a.avg_win, a.avg_loss, a.cost)
+    if o is not None:  # a faint dot where the other scene sits, so the move is visible
+        ob = o.avg_win / o.avg_loss
+        body.append(f'<circle cx="{f.X(min(max(ob, 0.05), 4.0)):.1f}" cy="{f.Y(o.win_rate):.1f}" r="6" fill="none" stroke="{GREY}" stroke-width="2" stroke-dasharray="3 2"/>')
     x, y = f.X(min(max(b, 0.05), 4.0)), f.Y(a.win_rate)
     ok = e["expectancy_net_R"] > 0
     col = GREEN if ok else RED
     yb = f.Y(e["breakeven_win_rate_net"])
     body.append(fade(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y:.1f}" y2="{yb:.1f}" stroke="{col}" stroke-width="2" stroke-dasharray="3 3"/>'
-                     f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" fill="{col}" class="pulse"/>'
-                     + label(x + 14, y + (18 if ok else 20), f"You: win {P0(a.win_rate)}, payoff {b:.2f}", col, weight="700")
-                     + label(x + 14, y + (34 if ok else 36), f"Needed with costs: {P1(e['breakeven_win_rate_net'])}", RED, cls="tick"), 2.0))
+                     f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="{col}" class="pulse"/>'
+                     + label(x + 14, y + 18, f"{WHO[mode]}: win {P0(a.win_rate)}, payoff {b:.2f}", col, weight="800")
+                     + label(x + 14, y + 34, f"Needed with costs: {P1(e['breakeven_win_rate_net'])}", RED, cls="tick"), 1.8))
     body.append(legend([("Break-even with costs", RED, False), ("Break-even, no costs", GREY, True)], f.X(2.4), f.pt + 20))
     verdict = "above" if ok else "below"
-    cap = (f"You win {P0(a.win_rate)} with a payoff of {b:.2f}. With costs you need {P1(e['breakeven_win_rate_net'])}, "
+    cap = (f"Win {P0(a.win_rate)} with a payoff of {b:.2f}: with costs you need {P1(e['breakeven_win_rate_net'])}, "
            f"so you are {verdict} the line by {abs(e['margin_over_breakeven_pp']):.1f} points.")
-    return "".join(body), cap, "A high win rate means nothing on its own. It has to sit above the line for your payoff."
+    return "".join(body), cap, "A high win rate means nothing on its own. It has to sit above the line for your payoff.", (
+        "Average result per trade", f"{e['expectancy_net_R']:+.2f}R")
 
 
-def chart_costs(a):
+def cost_parts(a):
     parts = [("Commission", a.commission), ("Spread", a.spread), ("Slippage", a.slippage), ("Funding", a.funding)]
-    parts = [(n, v / a.stop) for n, v in parts if v]
+    return [(n, v / a.stop) for n, v in parts if v]
+
+
+def chart_costs(a, o, mode):
+    parts = cost_parts(a)
     gross = a.gross
     net = gross - sum(v for _, v in parts)
     steps = [("Edge before costs", gross, 0, gross, BLUE)]
@@ -253,8 +278,11 @@ def chart_costs(a):
         steps.append((n, -v, run - v, run, AMBER))
         run -= v
     steps.append(("Edge after costs", net, min(0, net), max(0, net), GREEN if net > 0 else RED))
-    lo = min(0, net * 1.25)
-    hi = gross * 1.12
+    lo, hi = min(0, net), gross
+    if o is not None:
+        onet = o.gross - sum(v for _, v in cost_parts(o))
+        lo, hi = min(lo, onet), max(hi, o.gross)
+    lo, hi = min(0, lo * 1.25), hi * 1.12
     n = len(steps)
     f = Frame(0, n, lo, hi, xfmt=lambda v: "", yfmt=lambda v: f"{v:.2f}R", ylabel="Result per trade (R)")
     f.xt = []
@@ -263,95 +291,118 @@ def chart_costs(a):
     for i, (name, val, b0, b1, col) in enumerate(steps):
         cx = f.pl + (i + 0.5) * (f.pr - f.pl) / n
         y0, y1 = f.Y(b1), f.Y(b0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" rx="10" class="grow" style="animation-delay:{0.35 * i:.2f}s"/>')
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(1, y1 - y0):.1f}" fill="{col}" rx="10" class="grow" style="animation-delay:{0.3 * i:.2f}s"/>')
         txt = f"{val:+.3f}R" if 0 < i < n - 1 else f"{val:.3f}R"
-        body.append(fade(label(cx, y0 - 6, txt, "#2B3A55", "middle", "tick", "700"), 0.35 * i + 0.4))
+        body.append(fade(label(cx, y0 - 6, txt, "#2B3A55", "middle", "tick", "700"), 0.3 * i + 0.4))
         body.append(label(cx, f.pb + 18, name, "#52607A", "middle", "tick"))
     zy = f.Y(0)
     body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{zy:.1f}" y2="{zy:.1f}" stroke="#2B3A55" stroke-width="1"/>')
     share = (gross - net) / gross if gross > 0 else 0
-    cap = f"Costs take {share * 100:.0f}% of your edge: {gross:.3f}R before costs becomes {net:.3f}R after."
-    return "".join(body), cap, f"1R = your stop distance ({a.stop:g}). The tighter the stop, the bigger the same fee looks."
+    cap = f"{WHO[mode]}: costs take {share * 100:.0f}% of the edge. {gross:.3f}R before costs becomes {net:.3f}R after."
+    return "".join(body), cap, f"1R = the stop distance ({a.stop:g}). The tighter the stop, the bigger the same fee looks.", (
+        "Edge left after costs", f"{net:+.3f}R")
 
 
-def chart_recovery(a):
-    f = Frame(0, 0.9, 0, 4, xfmt=P0, yfmt=P0, xlabel="Loss from the top of your account",
-              ylabel="Gain needed to get back")
+def chart_recovery(a, o, mode):
+    f = Frame(0, 0.9, 0, 4, xfmt=P0, yfmt=P0, xlabel="Loss from the top of your account", ylabel="Gain needed to get back")
     pts = [(x / 100, (x / 100) / (1 - x / 100)) for x in range(0, 81)]
-    body = [f.axes(), line(f.path(pts), RED, 2.8, 0.1, 1.8)]
+    body = [f.axes(), line(f.path(pts), RED, 2.8, 0.1, 1.6)]
     for i, l in enumerate((0.1, 0.2, 0.3, 0.5, 0.75)):
         g = l / (1 - l)
         x, y = f.X(l), f.Y(g)
         body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{RED}"/>'
-                         + label(x - 6, y - 10, f"-{l * 100:.0f}% needs +{g * 100:.0f}%", "#2B3A55", "end", "tick"), 0.5 + 0.3 * i))
-    if a.loss_pct is not None:
-        g = a.loss_pct / (1 - a.loss_pct)
-        x, y = f.X(a.loss_pct), f.Y(g)
-        body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="none" stroke="{NAVY}" stroke-width="2.5" class="pulse"/>'
-                         + label(x + 12, y + 4, f"You: -{a.loss_pct * 100:.0f}% needs +{g * 100:.0f}%", NAVY, weight="700"), 2.2))
-        cap = f"A {a.loss_pct * 100:.0f}% loss needs a {g * 100:.0f}% gain just to get back to where you started."
-    else:
-        cap = "Losses and gains are not equal: a 50% loss needs a 100% gain to recover."
+                         + label(x - 6, y - 10, f"-{l * 100:.0f}% needs +{g * 100:.0f}%", "#2B3A55", "end", "tick"), 0.5 + 0.25 * i))
     body.append(label(f.pr - 4, f.pt + 16, "(90% loss needs +900%, off the chart)", GREY, "end", "tick"))
-    return "".join(body), cap, "The deeper the hole, the faster the climb back gets out of reach."
+    if a.loss_pct is None:
+        return "".join(body), "Losses and gains are not equal: a 50% loss needs a 100% gain to recover.", \
+            "The deeper the hole, the faster the climb back gets out of reach.", None
+    g = a.loss_pct / (1 - a.loss_pct)
+    col = NAVY if mode == "now" else GREEN
+    if o is not None and o.loss_pct is not None:
+        og = o.loss_pct / (1 - o.loss_pct)
+        body.append(f'<circle cx="{f.X(o.loss_pct):.1f}" cy="{f.Y(og):.1f}" r="8" fill="none" stroke="{GREY}" stroke-width="2" stroke-dasharray="3 2"/>')
+    x, y = f.X(a.loss_pct), f.Y(g)
+    body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{col}" class="pulse"/>'
+                     + label(x + 14, y + 4, f"{WHO[mode]}: -{a.loss_pct * 100:.0f}% needs +{g * 100:.0f}%", col, weight="800"), 1.9))
+    cap = f"A {a.loss_pct * 100:.0f}% loss needs a {g * 100:.0f}% gain just to get back to where you started."
+    return "".join(body), cap, "The deeper the hole, the faster the climb back gets out of reach.", ("Gain needed to get back", f"+{g * 100:.0f}%")
 
 
-def chart_streak(a):
-    risks = [0.01, 0.02, 0.05, 0.10]
-    if a.risk_pct and a.risk_pct not in risks:
-        risks = sorted(risks + [a.risk_pct])
+def chart_streak(a, o, mode):
+    risks = {0.01, 0.02, 0.05, 0.10, a.risk_pct}
+    if o is not None:
+        risks.add(o.risk_pct)
+    risks = sorted(risks)
     k = a.run
-    f = Frame(0, k, 0, 1, xfmt=lambda v: f"{v:.0f}", yfmt=P0, xlabel="Losses in a row",
-              ylabel="Account left", m=dict(l=70, r=58, t=22, b=56))
+    f = Frame(0, k, 0, 1, xfmt=lambda v: f"{v:.0f}", yfmt=P0, xlabel="Losses in a row", ylabel="Account left",
+              m=dict(l=70, r=58, t=22, b=56))
     body = [f.axes()]
-    cols = [GREEN, BLUE, AMBER, RED, NAVY]
     items = []
     for i, r in enumerate(risks):
         pts = [(j, (1 - r) ** j) for j in range(k + 1)]
-        mine = a.risk_pct is not None and abs(r - a.risk_pct) < 1e-12
-        col = NAVY if mine else cols[i % 4]
-        body.append(line(f.path(pts), col, 3.2 if mine else 2, 0.25 * i, 1.4))
+        mine = abs(r - a.risk_pct) < 1e-12
+        other = o is not None and abs(r - o.risk_pct) < 1e-12 and not mine
+        col = (NAVY if mode == "now" else GREEN) if mine else ("#F2A7AE" if mode == "fix" else "#9FD8AE") if other else "#C9D3E0"
+        dash = ' stroke-dasharray="6 5"' if other else ""
+        if other:  # the other scene as a dashed ghost, so the change is visible
+            body.append(fade(f'<path d="{f.path(pts)}" fill="none" stroke="{col}" stroke-width="2.4"{dash}/>', 0.3))
+        else:
+            body.append(line(f.path(pts), col, 3.6 if mine else 1.6, 0.6 if mine else 0.1 * i, 1.4))
+        if other:
+            items.append((("Now" if mode == "fix" else "With the fix") + f": {P1(r)}", col, True))
         left = (1 - r) ** k
-        body.append(fade(label(f.pr + 8, f.Y(left) + 4, f"{left * 100:.0f}%", col, "start", "tick", "700"), 0.25 * i + 1.4))
-        items.append((f"{P1(r)} per trade" + (" (yours)" if mine else ""), col, False))
-    body.append(legend(items, f.pl + 16, f.Y(0.32)))
+        body.append(fade(label(f.pr + 8, f.Y(left) + 4, f"{left * 100:.0f}%", col if (mine or other) else GREY, "start", "tick", "800" if mine else None), 1.8 if mine else 1.2))
+        if mine:
+            items.append((f"{WHO[mode]}: {P1(r)} per trade", col, False))
+    items.append(("Other sizes, for scale", "#C9D3E0", False))
+    body.append(legend(items, f.pl + 16, f.Y(0.25)))
+    left = (1 - a.risk_pct) ** k
     odds = rc.prob_run_at_least(a.trades, a.loss_rate, k) if a.loss_rate else None
     extra = f" With {P0(a.loss_rate)} losing trades, a run of {k} shows up in {odds * 100:.0f} of 100 stretches of {a.trades} trades." if odds is not None else ""
-    yr = a.risk_pct or 0.02
-    cap = f"{k} losses in a row at {P1(yr)} risk leave {(1 - yr) ** k * 100:.0f}% of the account.{extra}"
-    return "".join(body), cap, "Streaks are normal, not bad luck. Size so that a long one does not end the game."
+    cap = f"{k} losses in a row at {P1(a.risk_pct)} risk leave {left * 100:.0f}% of the account.{extra}"
+    return "".join(body), cap, "Streaks are normal, not bad luck. Size so that a long one does not end the game.", (
+        f"Left after {k} losses in a row", f"{left * 100:.0f}%")
 
 
-def chart_liquidation(a):
-    levs = sorted(set([2, 5, 10, 20, 50, 100] + [a.leverage]))
+def chart_liquidation(a, o, mode):
+    levs = {2, 5, 10, 20, 50, 100, a.leverage}
+    if o is not None:
+        levs.add(o.leverage)
+    levs = sorted(levs)
     dist = [(L, rc.liquidation(L, a.mmr, "long")["move_to_liquidation"]) for L in levs]
     d5 = rc.liquidation(5, a.mmr, "long")["move_to_liquidation"]
     depth = min(0.5, max(0.12, d5 * 1.15, (a.daily_move or 0) * 3.5))
+    # make room for both scenes' own leverage, so neither bar is cut off
+    for L in (a.leverage, o.leverage if o is not None else a.leverage):
+        dl = rc.liquidation(L, a.mmr, "long")["move_to_liquidation"]
+        if dl <= 0.9:
+            depth = max(depth, min(0.9, dl * 1.12))
     n = len(levs)
     f = Frame(0, n, -depth, 0, xfmt=lambda v: "", yfmt=lambda v: f"{abs(v) * 100:.0f}%" if abs(v) < 1e-9 else f"{v * 100:.0f}%", ylabel="Price move against you")
     f.xt = []
     body = [f.axes()]
     dur = 5.0
-    # moving price line sweeping down
     body.append(f'<g class="sweep" style="--y0:{f.Y(0):.1f}px;--y1:{f.Y(f.y0):.1f}px;animation-duration:{dur}s">'
                 f'<line x1="{f.pl}" x2="{f.pr}" y1="0" y2="0" stroke="{NAVY}" stroke-width="2"/>'
                 f'<text x="{f.pr - 4}" y="-6" text-anchor="end" class="tick" fill="{NAVY}">price</text></g>')
     bw = (f.pr - f.pl) / n * 0.5
+    mcol = NAVY if mode == "now" else GREEN
     for i, (L, d) in enumerate(dist):
         cx = f.pl + (i + 0.5) * (f.pr - f.pl) / n
         mine = L == a.leverage
-        col = RED
         beyond = d > depth
         y = f.Y(-d)
         t_hit = dur * min(1, d / -f.y0)
-        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{BLUE}" rx="10" opacity="{0.55 if mine else 0.25}"/>')
+        fill = (BLUE if mode == "now" else GREEN) if mine else BLUE
+        body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{fill}" rx="10" opacity="{0.7 if mine else 0.2}"/>')
         if beyond:
             body.append(label(cx, f.pb - 10, "(off the chart)", "#2B3A55", "middle", "tick"))
         else:
-            body.append(f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="{3 if mine else 2}"/>')
-            body.append(f'<g class="pop" style="animation-delay:{t_hit:.2f}s">'
-                        + label(cx, y + 16, "liquidated", RED, "middle", "tick", "700") + "</g>")
-        body.append(label(cx, f.pb + 18, f"{L:g}x" + (" (you)" if mine else ""), NAVY if mine else "#52607A", "middle", "tick", "700" if mine else None))
+            body.append(f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-width="{3 if mine else 2}"/>')
+            body.append(f'<g class="pop" style="animation-delay:{t_hit:.2f}s">' + label(cx, y + 16, "liquidated", RED, "middle", "tick", "700") + "</g>")
+        other = o is not None and L == o.leverage and not mine
+        who = f" ({'you' if mode == 'now' else 'fix'})" if mine else (f" ({'now' if mode == 'fix' else 'fix'})" if other else "")
+        body.append(label(cx, f.pb + 18, f"{L:g}x{who}", mcol if mine else "#52607A", "middle", "tick", "800" if mine else None))
         body.append(label(cx, (f.pb - 28) if beyond else (y - 6), f"-{d * 100:.1f}%", "#2B3A55", "middle", "tick", "700"))
     if a.daily_move:
         y = f.Y(-a.daily_move)
@@ -360,7 +411,8 @@ def chart_liquidation(a):
     d_you = rc.liquidation(a.leverage, a.mmr, "long")["move_to_liquidation"]
     cap = f"At {a.leverage:g}x, a {d_you * 100:.1f}% move against you wipes out the position." + (
         f" That is {d_you / a.daily_move:.1f} normal days." if a.daily_move else "")
-    return "".join(body), cap, f"Long positions, maintenance margin {a.mmr * 100:.1f}%. Fees, funding and margin tiers make real liquidation come sooner."
+    return "".join(body), cap, f"Long positions, maintenance margin {a.mmr * 100:.1f}%. Fees, funding and margin tiers make real liquidation come sooner.", (
+        "Move that wipes you out", f"-{d_you * 100:.1f}%")
 
 
 CHARTS = {
@@ -372,6 +424,60 @@ CHARTS = {
     "streak": (chart_streak, "What a losing streak does"),
     "liquidation": (chart_liquidation, "How far price can move before liquidation"),
 }
+
+
+def fix_args(a):
+    """The suggested-fix scene: the user's numbers with the one change PlaySafe suggests.
+
+    Returns (args, short description) or (None, None) when there is nothing to compare."""
+    b = argparse.Namespace(**vars(a))
+    c = a.chart
+    if c in ("fan", "sizing", "streak"):
+        fr = a.fix_risk if a.fix_risk is not None else a.compare
+        if fr is None or fr >= a.risk_pct:
+            fr = a.risk_pct / 2
+        b.risk_pct = fr
+        return b, f"risk {P1(fr)} per trade instead of {P1(a.risk_pct)}"
+    if c == "liquidation":
+        fl = a.fix_leverage if a.fix_leverage is not None else (2 if a.leverage > 2 else None)
+        if fl is None or fl >= a.leverage:
+            return None, None
+        b.leverage = fl
+        return b, f"{fl:g}x leverage instead of {a.leverage:g}x"
+    if c == "breakeven":
+        changed = []
+        if a.fix_win_rate is not None:
+            b.win_rate = a.fix_win_rate
+            changed.append(f"win rate {P0(a.fix_win_rate)}")
+        if a.fix_avg_win is not None:
+            b.avg_win = a.fix_avg_win
+            changed.append(f"average win {a.fix_avg_win:g}")
+        if a.fix_cost is not None:
+            b.cost = a.fix_cost
+            changed.append(f"costs {a.fix_cost:g}R")
+        if not changed and a.cost > 0:
+            b.cost = a.cost / 2
+            changed.append("costs cut in half")
+        return (b, ", ".join(changed)) if changed else (None, None)
+    if c == "costs":
+        if a.fix_stop is not None:
+            # same fees in money; a wider stop makes them smaller in R
+            b.stop = a.fix_stop
+            return b, f"stop {a.fix_stop:g} instead of {a.stop:g}"
+        s = a.fix_cost_scale
+        for k in ("commission", "spread", "slippage", "funding"):
+            setattr(b, k, getattr(a, k) * s)
+        return b, f"costs cut to {s * 100:.0f}% (fewer trades, limit orders, cheaper broker)"
+    if c == "recovery":
+        if a.loss_pct is None:
+            return None, None
+        fl = a.fix_loss_pct if a.fix_loss_pct is not None else a.loss_pct / 2
+        if fl >= a.loss_pct:
+            return None, None
+        b.loss_pct = fl
+        return b, f"a {fl * 100:.0f}% loss instead of {a.loss_pct * 100:.0f}% (smaller size, earlier stop)"
+    return None, None
+
 
 CSS = """
 *{box-sizing:border-box}
@@ -403,19 +509,69 @@ text.note{paint-order:stroke;stroke:#FFFFFF;stroke-width:4px;stroke-linejoin:rou
 @media (prefers-reduced-motion:reduce){.draw,.fade,.grow,.pop,.pulse,.sweep{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 """
 
+CSS += """
+.sw{display:flex;gap:10px;padding:14px 20px 4px;flex-wrap:wrap}
+.sw button{flex:1;min-width:200px;font:800 14.5px inherit;font-family:inherit;border:3px solid #DCE6F2;background:#F6F9FD;color:#52607A;
+ border-radius:16px;padding:10px 14px;cursor:pointer;text-align:left;transition:transform .12s,background .2s,border-color .2s,color .2s}
+.sw button small{display:block;font-weight:600;font-size:12.5px;margin-top:2px;opacity:.85}
+.sw button:hover{transform:translateY(-1px)}
+.sw button:focus-visible{outline:3px solid #1F6FEB;outline-offset:2px}
+.sw button.now[aria-pressed=true]{background:#FFF1F2;border-color:#E63946;color:#B42332}
+.sw button.fix[aria-pressed=true]{background:#EEFAF1;border-color:#2BA84A;color:#1D7A35}
+.sw button.fix.hint{animation:hint 1.2s ease-in-out 3}
+.diff{display:flex;align-items:center;gap:12px;margin:10px 20px 0;padding:10px 16px;border-radius:14px;background:#FFF8DC;font-size:14px;flex-wrap:wrap}
+.diff .m{font-weight:700;color:#52607A;flex:1;min-width:160px}
+.diff .v{font-weight:900;font-size:19px;padding:2px 10px;border-radius:10px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:.45}
+.diff .v.now{color:#E63946}.diff .v.fix{color:#2BA84A}.diff .v.on{opacity:1;transform:scale(1.18);background:#fff}
+.diff .ar{color:#9AA6B8;font-weight:900}
+#stage{transition:opacity .25s ease}#stage.out{opacity:0}
+@keyframes hint{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px);box-shadow:0 6px 0 #BFE8CA}}
+@media (prefers-reduced-motion:reduce){#stage,.diff .v{transition:none}.sw button.fix.hint{animation:none}}
+"""
+
 JS = """
-document.getElementById('rp').addEventListener('click',function(){var s=document.querySelector('svg');var c=s.cloneNode(true);s.parentNode.replaceChild(c,s);});
+(function(){
+var scenes=[].slice.call(document.querySelectorAll('template.scene')),stage=document.getElementById('stage'),
+ cap=document.getElementById('cap'),sub=document.getElementById('sub'),btns=[].slice.call(document.querySelectorAll('.sw button')),
+ vals=[].slice.call(document.querySelectorAll('.diff .v')),cur=0,timer=null;
+function show(i,instant){cur=i;var t=scenes[i];
+ btns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
+ vals.forEach(function(v,k){v.classList.toggle('on',k===i);});
+ function swap(){stage.innerHTML='';stage.appendChild(t.content.cloneNode(true));cap.textContent=t.dataset.cap;sub.textContent=t.dataset.sub;stage.classList.remove('out');}
+ if(instant){swap();return;} stage.classList.add('out'); setTimeout(swap,250);}
+btns.forEach(function(b,k){b.addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}b.classList.remove('hint');show(k);});});
+document.getElementById('rp').addEventListener('click',function(){show(cur);});
+var h=location.hash; show(h==='#fix'&&scenes.length>1?1:0,true);
+window.addEventListener('hashchange',function(){if(location.hash==='#fix'&&scenes.length>1)show(1);else if(location.hash==='#now')show(0);});
+if(scenes.length>1){ if(h==='#auto'){timer=setInterval(function(){show(1-cur);},7000);}
+ else{setTimeout(function(){if(cur===0&&btns[1])btns[1].classList.add('hint');},5200);} }
+})();
 """
 
 
-def render(kind, body, caption, sub, title):
+def render(kind, scenes, title, fix_desc):
+    """scenes: list of (body, caption, sub, key) for "now" and, if any, "fix"."""
+    tpls = "".join(f'<template class="scene" data-cap="{esc(c)}" data-sub="{esc(s)}">'
+                   f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></template>'
+                   for b, c, s, k in scenes)
+    sw = diff = ""
+    if len(scenes) > 1:
+        sw = ('<div class="sw" role="group" aria-label="Choose what to show">'
+              '<button class="now" type="button" aria-pressed="true">What happens now<small>your numbers as they are</small></button>'
+              f'<button class="fix" type="button" aria-pressed="false">With the suggested fix<small>{esc(fix_desc)}</small></button></div>')
+        k0, k1 = scenes[0][3], scenes[1][3]
+        if k0 and k1:
+            diff = (f'<div class="diff"><span class="m">{esc(k0[0])}</span><span class="v now on">{esc(k0[1])}</span>'
+                    f'<span class="ar">&rarr;</span><span class="v fix">{esc(k1[1])}</span></div>')
+    b, c, s, k = scenes[0]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><style>{CSS}</style></head>
 <body><div class="card">
 <div class="hd"><h1>{esc(title)}</h1><button id="rp" type="button">Replay</button></div>
-<div class="cap">{esc(caption)}</div><div class="sub">{esc(sub)}</div>
-<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(caption)}">{body}</svg>
+{sw}{diff}
+<div class="cap" id="cap">{esc(c)}</div><div class="sub" id="sub">{esc(s)}</div>
+<div id="stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></div>{tpls}
 <div class="ft">playsafe. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
 </div><script>{JS}</script></body></html>
 """
@@ -426,7 +582,7 @@ def build_parser():
     ap.add_argument("chart", choices=sorted(CHARTS))
     ap.add_argument("--out", default=None, help="output HTML path (default <chart>.html)")
     ap.add_argument("--risk-pct", type=float, default=0.02)
-    ap.add_argument("--compare", type=float, default=0.01, help="lower risk to compare (fan)")
+    ap.add_argument("--compare", type=float, default=0.01, help="lower risk for the fix scene (same as --fix-risk)")
     ap.add_argument("--win-rate", type=float, default=0.5)
     ap.add_argument("--avg-win", type=float, default=1.5)
     ap.add_argument("--avg-loss", type=float, default=1.0)
@@ -445,6 +601,16 @@ def build_parser():
     ap.add_argument("--leverage", type=float, default=10)
     ap.add_argument("--mmr", type=float, default=0.005)
     ap.add_argument("--daily-move", type=float, help="typical daily move, 0.03 = 3%% (liquidation)")
+    g = ap.add_argument_group("suggested fix (the second scene; sensible defaults if left out)")
+    g.add_argument("--fix-risk", type=float, help="suggested risk per trade (fan, sizing, streak; default --compare)")
+    g.add_argument("--fix-leverage", type=float, help="suggested leverage (liquidation; default 2)")
+    g.add_argument("--fix-win-rate", type=float, help="breakeven")
+    g.add_argument("--fix-avg-win", type=float, help="breakeven")
+    g.add_argument("--fix-cost", type=float, help="breakeven (default: half the cost)")
+    g.add_argument("--fix-stop", type=float, help="costs: a wider stop, same fees")
+    g.add_argument("--fix-cost-scale", type=float, default=0.5, help="costs: share of costs left (default 0.5)")
+    g.add_argument("--fix-loss-pct", type=float, help="recovery (default: half the loss)")
+    g.add_argument("--no-fix", action="store_true", help="draw only the current numbers")
     return ap
 
 
@@ -452,15 +618,23 @@ def main(argv=None):
     a = build_parser().parse_args(argv)
     fn, title = CHARTS[a.chart]
     try:
-        body, cap, sub = fn(a)
+        b, desc = (None, None) if a.no_fix else fix_args(a)
+        scenes = [fn(a, b, "now")]
+        if b is not None:
+            scenes.append(fn(b, a, "fix"))
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     out = a.out or f"{a.chart}.html"
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(render(a.chart, body, cap, sub, title))
+        fh.write(render(a.chart, scenes, title, desc))
     print(out)
-    print(f"caption: {cap}")
+    print(f"caption: {scenes[0][1]}")
+    if len(scenes) > 1:
+        print(f"fix: {desc}")
+        print(f"fix caption: {scenes[1][1]}")
+        if scenes[0][3] and scenes[1][3]:
+            print(f"difference: {scenes[0][3][0]}: {scenes[0][3][1]} now, {scenes[1][3][1]} with the fix")
     return 0
 
 

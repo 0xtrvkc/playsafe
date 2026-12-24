@@ -195,7 +195,7 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 
 | Chart | Use for |
 |---|---|
-| `fan` | "How bad can it get?", their risk vs a lower risk |
+| `fan` | "How bad can it get?", their risk vs the suggested risk |
 | `sizing` | "How much should I risk?", risk per trade |
 | `breakeven` | win rate vs payoff, "high win rate but losing" |
 | `costs` | fees, spread, scalping, tight stops, overtrading |
@@ -203,9 +203,18 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 | `streak` | losing streaks, stop losses, discipline |
 | `liquidation` | leverage, margin, liquidation |
 
+Every chart has two scenes on the same axes: "What happens now" (their numbers) and "With the suggested fix" (the change in your Fix bullets). The user switches between them, and each switch replays the animation. Pass the fix you actually suggested:
+- `fan`, `sizing`, `streak`: `--fix-risk` (the smaller risk per trade you suggested).
+- `liquidation`: `--fix-leverage`.
+- `breakeven`: `--fix-win-rate`, `--fix-avg-win` or `--fix-cost`.
+- `costs`: `--fix-cost-scale` (share of costs left, 0.5 = half) or `--fix-stop`.
+- `recovery`: `--fix-loss-pct`.
+- If you give none, the script picks a sensible default and prints it on the `fix:` line. Check it matches your Fix bullets.
+- The script also prints a `difference:` line, such as "Chance of a 30% fall: 93 in 100 now, 0 in 100 with the fix". You may use it in the answer.
+
 Picking inputs:
 - Use the user's numbers when they gave them.
-- If they gave none (a concept or first-timer question), use simple example numbers and say so in one line: "Example numbers, not yours: 1% vs 5% risk." Good defaults: `fan --risk-pct 0.05 --compare 0.01 --win-rate 0.5 --avg-win 1.2`, `streak --risk-pct 0.05 --run 10 --loss-rate 0.5 --trades 200`, `liquidation --leverage 10 --daily-move 0.03`, `recovery --loss-pct 0.3`.
+- If they gave none (a concept or first-timer question), use simple example numbers and say so in one line: "Example numbers, not yours: 1% vs 5% risk." Good defaults: `fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.5 --avg-win 1.2`, `streak --risk-pct 0.05 --fix-risk 0.01 --run 10 --loss-rate 0.5 --trades 200`, `liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03`, `recovery --loss-pct 0.3 --fix-loss-pct 0.1`.
 - Never-traded questions: `fan` or `streak` with example numbers shows how fast money can go.
 
 Showing it:

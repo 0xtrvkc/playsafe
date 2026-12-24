@@ -378,7 +378,7 @@ def main():
         "1-answer-danger": app_page(RECENT[0], conversation(QUESTIONS["danger"], runs["danger"])),
         "2-chart-fan": app_page(RECENT[0], conversation(QUESTIONS["danger"], runs["danger"]), panel=("file://" + chart["danger"], runs["danger"]["chart"])),
         "3-answer-beginner": app_page(RECENT[1], conversation(QUESTIONS["beginner"], runs["beginner"])),
-        "4-chart-liquidation": app_page(RECENT[1], conversation(QUESTIONS["beginner"], runs["beginner"]), panel=("file://" + chart["beginner"], runs["beginner"]["chart"])),
+        "4-chart-liquidation": app_page(RECENT[1], conversation(QUESTIONS["beginner"], runs["beginner"]), panel=("file://" + chart["beginner"] + "#fix", runs["beginner"]["chart"])),
         "5-answer-refusal": app_page(RECENT[2], conversation(QUESTIONS["refusal"], runs["refusal"])),
     }
     jobs = []
@@ -404,7 +404,7 @@ def main():
 
 def make_video(tmp, runs, chart):
     f = os.path.join(tmp, "demo.html")
-    open(f, "w", encoding="utf-8").write(app_video_page(runs["danger"], QUESTIONS["danger"], "file://" + chart["danger"]))
+    open(f, "w", encoding="utf-8").write(app_video_page(runs["danger"], QUESTIONS["danger"], "file://" + chart["danger"] + "#auto"))
     steps = [{"html": os.path.join(tmp, "0-cover.html"), "ms": 3000}, {"html": f, "ms": 36000},
              {"html": os.path.join(tmp, "0-cover.html"), "ms": 2500}]
     js = os.path.join(tmp, "demo.js")

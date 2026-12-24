@@ -10,8 +10,21 @@
   {
    "name": "Bash",
    "input": {
-    "command": "D=/home/user/playsafe/skills/playsafe; O=$PWD; cd $D; head -c 7000 references/examples.md; grep -i -A3 leverage references/glossary.md | head -30; python3 scripts/risk_calc.py liquidation --help; python3 scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 scripts/make_visual.py liquidation --leverage 10 --daily-move 0.03 --out $O/leverage-10x.html",
-    "description": "Read examples, compute 10x liquidation, and make the chart"
+    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md references/style.md; grep -i -A3 -E \"leverage|liquidation\" references/glossary.md; python3 scripts/risk_calc.py liquidation --help; python3 scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmp_5tro1zm/leverage-10x.html",
+    "description": "Read the skill's examples, run the leverage numbers and make a chart"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "S=/home/user/playsafe/skills/playsafe; cat $S/references/examples.md $S/references/style.md; grep -i -A3 -E \"leverage|liquidation\" $S/references/glossary.md; python3 $S/scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 $S/scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmp_5tro1zm/leverage-10x.html",
+    "description": "Read the skill's examples, run the leverage numbers and make a chart"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/examples.md"
    }
   },
   {
@@ -24,28 +37,22 @@
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py liquidation --leverage 10 --daily-move 0.03 --out /tmp/claude-0/s/317634321437/scratchpad/runs/2/leverage-10x.html",
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmp_5tro1zm/leverage-10x.html",
     "description": "Create the leverage chart"
-   }
-  },
-  {
-   "name": "Read",
-   "input": {
-    "file_path": "/home/user/playsafe/skills/playsafe/references/examples.md"
    }
   },
   {
    "name": "SendUserFile",
    "input": {
     "files": [
-     "/tmp/claude-0/s/317634321437/scratchpad/runs/2/leverage-10x.html"
+     "/tmp/tmp_5tro1zm/leverage-10x.html"
     ],
-    "caption": "At 10x, a 9.5% move against you wipes out the position. Example numbers, not yours.",
+    "caption": "Example numbers, not yours: 10x vs 2x, assuming a normal day moves 3%.",
     "display": "render",
     "status": "normal"
    }
   }
  ],
- "answer": "**Short answer:** 10x leverage means you trade with 10 times the money you put in. Wins and losses both get 10 times bigger.\n\n**Why it matters**\n- You put in $100 and control a $1,000 trade. It's like playing with 10 marbles when only 1 is yours.\n- If the price goes up 1%, you make about $10. That's 10% of your $100.\n- If the price goes down 1%, you lose about $10. That's 10% of your $100 too.\n- If the price drops about 9.5%, your $100 is almost gone and the exchange closes your trade. This is called liquidation.\n- Once that happens, you're out. Even if the price bounces back, your money doesn't.\n\n**Fix**\n- While you're learning, use no leverage (1x). Then a 10% drop costs you $10 of your $100, not all of it.\n- To see how it feels, try a demo account first. That's pretend money.\n- Before any real trade, ask \"how much do I lose if I'm wrong?\", not \"how much could I win?\"\n\nThe chart I sent, `leverage-10x.html`, shows how close that wipe-out point is. It uses example numbers, not yours: 10x leverage and a price that normally moves 3% a day. The 9.5% assumes a bet on the price going up and a 0.5% safety cushion required by the exchange. Fees and your exchange's own rules can make it happen sooner.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
+ "answer": "**Short answer:** 10x leverage means you trade with 10 times the money you put in. Wins and losses both get 10 times bigger.\n\n**Why**\n- You put in $100 and control a $1,000 trade. It's like having 10 marbles and playing with 100, mostly borrowed.\n- If the price goes up 1%, you make about $10. That's 10% of your $100.\n- If the price goes down 1%, you lose about $10. Same size, other way.\n- If the price drops about 9.5%, your $100 is basically gone. The exchange closes your trade, which is called liquidation.\n- Once it's closed, you're out. If the price climbs back later, you don't get your money back.\n\n**Fix**\n- While you're learning, use no leverage (1x) or practise with pretend money in a demo account.\n- Before any trade, ask \"how far can the price fall before I'm wiped out?\" At 2x it's about 50%, not 9.5%.\n- Only use money you could lose completely and still pay your bills.\n\nThe chart above compares 10x with 2x. At 10x, about three bad 3% days in a row wipe you out.\n\nThese are example numbers for a trade that bets on the price going up. Fees and your exchange's own rules usually make the wipeout come sooner.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
  "chart": "leverage-10x.html"
 }
