@@ -112,6 +112,10 @@ npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
 
 - **It doesn't seem to switch on.** Check the PlaySafe switch is on in Skills, then start a brand-new chat.
 - **It says it can't run the calculator.** Turn on Code execution in Settings, then start a new chat.
+- **The download link says "This site can't be reached".** Some internet providers, offices and VPNs block GitHub's file server. Try one of these:
+  - Turn off your VPN or ad blocker for a moment, then click the link again.
+  - Try your phone's mobile data (hotspot) instead of Wi-Fi.
+  - Or download the whole project: open https://github.com/0xtrvkc/playsafe/tree/stable, click the green Code button, then Download ZIP. Open that file, go into the `download` folder, and use the `playsafe.zip` inside it.
 - **The upload fails.** Make sure you picked the `.zip` file itself and didn't unzip it first.
 - **Can't find Plugins or Skills.** Claude moves its menus now and then. Search the Claude Help Center for "Use skills in Claude" for the current steps.
 - **On a work account.** Your admin may need to turn on Skills for your organization first.
