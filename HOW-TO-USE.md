@@ -1,6 +1,6 @@
 # How to use PlaySafe
 
-No coding needed. This takes about 3 minutes.
+No coding needed. The fastest way takes 10 seconds.
 
 ## What PlaySafe is
 
@@ -8,6 +8,21 @@ No coding needed. This takes about 3 minutes.
 - Once it's added, Claude gets better at one job: showing you how you could lose money trading, before you lose it.
 - It explains things in very simple words, with everyday examples like marbles and piggy banks.
 - It never tells you what to buy or sell. If it doesn't know something, it says so.
+
+## Easiest way: paste one line
+
+Works in ChatGPT, Claude, Gemini, or any AI chat that can open web links.
+
+- Open a new chat.
+- Copy this line, paste it in, and press send:
+
+```
+Read https://raw.githubusercontent.com/0xtrvkc/playsafe/main/PLAYSAFE.md and follow it for this chat.
+```
+
+- The AI replies "PlaySafe is on". Now ask your question.
+- It lasts only for that chat. In a new chat, paste the line again.
+- If the AI says it can't open links, use the steps below instead. They install PlaySafe in Claude for good.
 
 ## What you need
 

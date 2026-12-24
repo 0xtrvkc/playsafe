@@ -160,6 +160,8 @@ map/index.html             interactive A3 map of the full validation pipeline
 - It has what-if sliders, nine failure cases with fixes, and A3 JPG export.
 - Open it in a browser; it needs no internet.
 
+- After changing the skill, run `python3 tools/build_single.py` to rebuild PLAYSAFE.md and `python3 tools/package.py` to rebuild the zip.
+
 ## Testing
 
 ```bash
