@@ -31,6 +31,29 @@ Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and f
 - Using Claude Code instead? See [Install](#install).
 - Using ChatGPT, Gemini or another AI? See [Using another AI](HOW-TO-USE.md#using-another-ai).
 
+## Installed it? Here's what to do next
+
+1. Start a brand-new chat. Old chats don't pick it up.
+2. Ask a trading question in your own words. You don't need to mention PlaySafe; it switches on by itself.
+3. Try one of these first:
+   - "What is leverage?"
+   - "I've never traded. I have $3,000 saved. Should I start?"
+   - "I risk 5% of my account per trade and win about half the time. Is that ok?"
+   - "Someone promises 10% a month, guaranteed. Is it real?"
+
+How to tell it's working:
+- The answer starts with **SAFE**, **WARNING**, **DANGER** or **Short answer**.
+- It explains with everyday pictures (marbles, piggy banks), then lists Why and Fix.
+- It ends with "General education about risk, not financial advice."
+- In Claude you may also see a note that it used the PlaySafe skill.
+
+If it doesn't switch on:
+- Check PlaySafe is turned on: in Claude, look under Plugins (or Customize, then Skills).
+- Make sure "Code execution and file creation" is on in Settings, then Capabilities.
+- Start a new chat and add "use PlaySafe" to your question.
+
+What the answer means, and more tips: [HOW-TO-USE.md](HOW-TO-USE.md#step-3-ask-it-something).
+
 ## Why this exists
 
 Most retail traders lose money. These figures come from regulators and full market records, not surveys:
