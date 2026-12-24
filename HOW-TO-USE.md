@@ -22,12 +22,23 @@ No coding needed. This takes about 3 minutes.
 
 ## Step 2: add it to Claude
 
+First, switch on the setting PlaySafe needs to do maths and draw charts:
+
 - Go to claude.ai and sign in.
-- Open Settings. Look for a section called Capabilities, Skills or Customize. The names move around sometimes.
-- Make sure "Code execution" (sometimes called "Code execution and file creation") is turned on. PlaySafe uses it to do the maths and draw charts.
-- Find Skills, then click "Upload skill" (or a button with a +).
+- Open Settings, then Capabilities.
+- Turn on "Code execution and file creation". In newer menus it's called "Create and edit files".
+
+Then upload the file:
+
+- Click Plugins in the left sidebar, then Add, then Upload plugin.
 - Pick `playsafe.zip` from your Downloads folder.
-- Make sure the switch next to PlaySafe is on.
+- It now shows under Your plugins. Make sure its switch is on.
+
+Older menu? If your sidebar shows Customize instead of Plugins:
+
+- Go to Customize, then Skills.
+- Click +, then Create skill, then Upload a skill.
+- Pick `playsafe.zip`.
 
 ## Step 3: ask it something
 
@@ -60,12 +71,34 @@ Good first questions:
 - It won't pick stocks or coins, guess prices, choose a broker, or give tax advice. That's on purpose.
 - It's an AI and can be wrong. Double-check anything important.
 
+## Using another AI
+
+PlaySafe was built and tested on Claude. Other AIs can use it too, but I haven't tested them, so results may be weaker.
+
+**Coding tools** (OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot)
+
+- These read the same skill format as Claude.
+- Ask whoever set up your tool to run this one line in a terminal:
+
+```bash
+npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
+```
+
+**Chat apps** (ChatGPT, Gemini, and similar)
+
+- These don't install skills, but you can get close with a custom assistant.
+- ChatGPT: create a custom GPT. Paste the text of `SKILL.md` into its Instructions, upload the files from the `references` and `scripts` folders as Knowledge, and turn on Code Interpreter.
+- Gemini: create a Gem. Paste the text of `SKILL.md` into its instructions and upload the `references` files.
+- You'll find all these files inside `playsafe.zip` (here you do unzip it).
+- Without a way to run code, the AI does the maths in its head, so check any numbers yourself.
+
 ## If something doesn't work
 
 - **It doesn't seem to switch on.** Check the PlaySafe switch is on in Skills, then start a brand-new chat.
 - **It says it can't run the calculator.** Turn on Code execution in Settings, then start a new chat.
 - **The upload fails.** Make sure you picked the `.zip` file itself and didn't unzip it first.
-- **No Skills section.** Skills may not be on your plan or in your app yet. Try the claude.ai website on a computer.
+- **Can't find Plugins or Skills.** Claude moves its menus now and then. Search the Claude Help Center for "Use skills in Claude" for the current steps.
+- **On a work account.** Your admin may need to turn on Skills for your organization first.
 
 ## If trading is hurting you
 

@@ -9,11 +9,13 @@ A Claude skill that shows you how you could lose money trading, and the smallest
 ## Quick start (no coding)
 
 1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip). Don't unzip it.
-2. On claude.ai, open Settings, turn on Code execution, then upload the zip under Skills.
-3. Start a new chat and ask a trading question, for example "What is leverage?"
+2. On claude.ai, go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files").
+3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick the zip. If your sidebar shows Customize instead, go to Customize, then Skills, click +, then Create skill, then Upload a skill.
+4. Start a new chat and ask a trading question, for example "What is leverage?"
 
 - Stuck, or want to know what the answers mean? Read the full guide, [HOW-TO-USE.md](HOW-TO-USE.md).
 - Using Claude Code instead? See [Install](#install).
+- Using ChatGPT, Gemini or another AI? See [Using another AI](HOW-TO-USE.md#using-another-ai).
 
 ## Why this exists
 
@@ -111,7 +113,7 @@ cp -r playsafe/skills/playsafe ~/.claude/skills/
 
 - New to this? Follow [HOW-TO-USE.md](HOW-TO-USE.md), a step-by-step guide with no coding.
 - Download [`playsafe.zip`](https://github.com/0xtrvkc/playsafe/raw/main/download/playsafe.zip), or build it with `python3 tools/package.py`.
-- Upload it under Skills in Claude's settings.
+- Upload it from Plugins in the sidebar (Add, then Upload plugin), or from Customize, then Skills, on older menus.
 - Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
 
 **Other agents (skills.sh)**
