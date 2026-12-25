@@ -1,42 +1,42 @@
 # How to use PlaySafe
 
-No coding needed. Setup takes about 3 minutes.
+No coding needed. The fastest way takes 10 seconds.
 
 ## What PlaySafe is
 
-- It's an add-on for Claude, the AI chat app. It also works with ChatGPT, Gemini and others.
-- Once it's added, your AI gets better at one job: showing you how you could lose money trading, before you lose it.
+- It's an add-on for Claude, the AI chat app.
+- Once it's added, Claude gets better at one job: showing you how you could lose money trading, before you lose it.
 - It explains things in very simple words, with everyday examples like marbles and piggy banks.
 - It never tells you what to buy or sell. If it doesn't know something, it says so.
 
-## What you got
+## Easiest way: paste one line
 
-Your purchase comes with these files:
-
-- `playsafe.zip`: the add-on for Claude. Don't unzip it.
-- `PLAYSAFE.md`: the same thing as one file, for any AI.
-- `HOW-TO-USE.md`: this guide.
-- `LICENSE.txt`: what you may and may not do with it. In short: it's for you, so please don't share it.
-
-## Quickest way: give your AI the file
-
-Works in Claude, ChatGPT, Gemini, or any AI chat that lets you attach a file.
+Works in ChatGPT, Claude, Gemini, or any AI chat that can open web links.
 
 - Open a new chat.
-- Attach `PLAYSAFE.md` (the paperclip or + button).
-- Type this and press send:
+- Copy this line, paste it in, and press send:
 
 ```
-Follow the attached PLAYSAFE.md for this chat.
+Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and follow it for this chat.
 ```
 
 - Ask your question in the same message or the next one.
 - The AI then offers to set it up for good. Say which app you use, and it guides you one step at a time.
-- Until then, it lasts only for that chat, and there are no charts.
+- Until then, it lasts only for that chat.
+- If the AI says it can't open links, use the steps below instead. They install PlaySafe in Claude for good.
 
-## Set it up in Claude for good
+## What you need
 
-You need a Claude account at claude.ai, and a computer for this first setup. After that it works on your phone too.
+- A Claude account at claude.ai (the website or the app).
+- A computer, for the first setup. After that it works on your phone too.
+
+## Step 1: download the file
+
+- Click this link: [download playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip)
+- A file called `playsafe.zip` lands in your Downloads folder.
+- Don't open it or unzip it. Claude needs it exactly as it is.
+
+## Step 2: add it to Claude
 
 First, switch on the setting PlaySafe needs to do maths and draw charts:
 
@@ -44,10 +44,10 @@ First, switch on the setting PlaySafe needs to do maths and draw charts:
 - Open Settings, then Capabilities.
 - Turn on "Code execution and file creation". In newer menus it's called "Create and edit files".
 
-Then upload the add-on:
+Then upload the file:
 
 - Click Plugins in the left sidebar, then Add, then Upload plugin.
-- Pick `playsafe.zip`.
+- Pick `playsafe.zip` from your Downloads folder.
 - It now shows under Your plugins. Make sure its switch is on.
 
 Older menu? If your sidebar shows Customize instead of Plugins:
@@ -56,7 +56,7 @@ Older menu? If your sidebar shows Customize instead of Plugins:
 - Click +, then Create skill, then Upload a skill.
 - Pick `playsafe.zip`.
 
-## Ask it something
+## Step 3: ask it something
 
 - Start a new chat. Don't use an old one.
 - Ask a trading question in your own words. You don't need to say "use PlaySafe". It switches on by itself.
@@ -90,22 +90,36 @@ Good first questions:
 
 ## Using another AI
 
-PlaySafe was built and tested on Claude. Other AIs can use it too, but they haven't been tested, so results may be weaker.
+PlaySafe was built and tested on Claude. Other AIs can use it too, but I haven't tested them, so results may be weaker.
 
-- ChatGPT: create a custom GPT. Paste "Follow the attached PLAYSAFE.md for every answer" into its Instructions, upload `PLAYSAFE.md` as Knowledge, turn on Code Interpreter, and keep it set to "Only me".
-- Gemini: create a Gem with the same instruction, and add `PLAYSAFE.md` as a file.
-- Claude Code: unzip `playsafe.zip` into your `.claude/skills` folder, then start a new session.
-- Or just attach `PLAYSAFE.md` to a new chat each time, as in "Quickest way" above.
+**Coding tools** (OpenAI Codex, Cursor, Gemini CLI, GitHub Copilot)
+
+- These read the same skill format as Claude.
+- Ask whoever set up your tool to run this one line in a terminal:
+
+```bash
+npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
+```
+
+**Chat apps** (ChatGPT, Gemini, and similar)
+
+- These don't install skills, but you can get close with a custom assistant.
+- ChatGPT: create a custom GPT. Paste the text of `SKILL.md` into its Instructions, upload the files from the `references` and `scripts` folders as Knowledge, and turn on Code Interpreter.
+- Gemini: create a Gem. Paste the text of `SKILL.md` into its instructions and upload the `references` files.
+- You'll find all these files inside `playsafe.zip` (here you do unzip it).
 - Without a way to run code, the AI does the maths in its head, so check any numbers yourself.
 
 ## If something doesn't work
 
-- **It doesn't seem to switch on.** Check the PlaySafe switch is on, then start a brand-new chat.
-- **It says it can't run the calculator, or there's no chart.** Turn on Code execution in Settings, then start a new chat.
+- **It doesn't seem to switch on.** Check the PlaySafe switch is on in Skills, then start a brand-new chat.
+- **It says it can't run the calculator.** Turn on Code execution in Settings, then start a new chat.
+- **The download link says "This site can't be reached".** Some internet providers, offices and VPNs block GitHub's file server. Try one of these:
+  - Turn off your VPN or ad blocker for a moment, then click the link again.
+  - Try your phone's mobile data (hotspot) instead of Wi-Fi.
+  - Or download the whole project: open https://github.com/0xtrvkc/playsafe/tree/stable, click the green Code button, then Download ZIP. Open that file, go into the `download` folder, and use the `playsafe.zip` inside it.
 - **The upload fails.** Make sure you picked the `.zip` file itself and didn't unzip it first.
 - **Can't find Plugins or Skills.** Claude moves its menus now and then. Search the Claude Help Center for "Use skills in Claude" for the current steps.
 - **On a work account.** Your admin may need to turn on Skills for your organization first.
-- **Lost your files.** Check your purchase email or download page.
 
 ## If trading is hurting you
 

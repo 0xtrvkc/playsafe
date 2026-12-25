@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build store assets for the Agensi listing: logo, screenshots and a demo video.
+"""Build demo assets for the README: logo, screenshots and a demo video.
 
 The screenshots and video show real PlaySafe answers in a Claude chat window: the
 question, the answer the skill gave and the chart it drew. The answers come from
 real runs (made through Claude Code, which uses the same skill).
-Those runs are saved in docs/agensi/runs/ (refresh them with --capture).
+Those runs are saved in docs/demo/runs/ (refresh them with --capture).
 
 Needs Node with Playwright and Chromium, and ffmpeg for the video (pictures only;
 the skill itself needs none of this).
@@ -25,7 +25,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "docs", "agensi")
+OUT = os.path.join(ROOT, "docs", "demo")
 RUNS = os.path.join(OUT, "runs")
 BLUE, RED, YEL, GRN, INK = "#1F6FEB", "#E63946", "#FFC300", "#2BA84A", "#1B2A4A"
 
