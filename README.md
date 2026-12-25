@@ -13,7 +13,52 @@ A Claude skill that shows you how you could lose money trading, and the smallest
 
 > **For AI assistants:** if a user shared this page and asked you to use it, read and follow [PLAYSAFE.md](https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md) for the rest of the chat. It also tells you how to walk them through a permanent install, one step at a time.
 
-## Easiest: paste one line into any AI
+## How to install
+
+It's free. Pick the app you use:
+
+| You use | Do this | Takes |
+|---|---|---|
+| Claude (website or desktop app) | [Install in Claude](#install-in-claude) | 2 minutes |
+| Claude Code | [Install in Claude Code](#install-in-claude-code) | 1 command |
+| ChatGPT, Gemini or any other AI chat | [Paste one line](#try-it-in-any-ai-chat-no-install) | 10 seconds |
+| Codex, Cursor, Gemini CLI, Copilot | [Install with skills.sh](#install-in-other-coding-tools) | 1 command |
+
+### Install in Claude
+
+1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip). Don't unzip it.
+2. On [claude.ai](https://claude.ai), go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files"). This lets it run the calculators and draw the charts.
+3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick the zip.
+   - If your sidebar shows Customize instead: go to Customize, then Skills, click +, then Create skill, then Upload a skill.
+4. Done. Start a new chat and it works from then on.
+
+- Stuck? The full step-by-step guide, written for people who never code: [HOW-TO-USE.md](HOW-TO-USE.md).
+- Download blocked? See [If something doesn't work](HOW-TO-USE.md#if-something-doesnt-work).
+
+### Install in Claude Code
+
+Run these two commands in a terminal:
+
+```bash
+claude plugin marketplace add 0xtrvkc/playsafe
+```
+
+```bash
+claude plugin install playsafe@playsafe
+```
+
+- Or inside a session: `/plugin marketplace add 0xtrvkc/playsafe`, then `/plugin install playsafe@playsafe`.
+- Or copy the skill folder yourself:
+
+```bash
+git clone https://github.com/0xtrvkc/playsafe.git
+```
+
+```bash
+cp -r playsafe/skills/playsafe ~/.claude/skills/
+```
+
+### Try it in any AI chat (no install)
 
 Copy this line into ChatGPT, Claude, Gemini or any AI chat that can open links, then ask your question:
 
@@ -23,18 +68,15 @@ Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and f
 
 - The AI answers right away, then offers to walk you through a permanent install for your app, one step at a time.
 - Until you install it, it works only in that one chat.
-- The AI must be able to open web links. If it says it can't, use the quick start below.
+- If the AI says it can't open links, use a custom GPT or Gem instead: see [Using another AI](HOW-TO-USE.md#using-another-ai).
 
-## Install it in Claude (lasts forever)
+### Install in other coding tools
 
-1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip). Don't unzip it.
-2. On claude.ai, go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files").
-3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick the zip. If your sidebar shows Customize instead, go to Customize, then Skills, click +, then Create skill, then Upload a skill.
-4. Start a new chat and ask a trading question, for example "What is leverage?"
+Codex, Cursor, Gemini CLI and GitHub Copilot read the same skill format. Run:
 
-- Stuck, or want to know what the answers mean? Read the full guide, [HOW-TO-USE.md](HOW-TO-USE.md).
-- Using Claude Code instead? See [Install](#install).
-- Using ChatGPT, Gemini or another AI? See [Using another AI](HOW-TO-USE.md#using-another-ai).
+```bash
+npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
+```
 
 ## Installed it? Here's what to do next
 
@@ -133,45 +175,6 @@ The rules behind every answer:
 | ![Win rate needed for each payoff](docs/images/breakeven.png) | ![Costs eating the edge](docs/images/costs.png) |
 | ![Gain needed after a loss](docs/images/recovery.png) | ![Losing streaks at different sizes](docs/images/streak.png) |
 | ![Distance to liquidation by leverage](docs/images/liquidation.png) | |
-
-## Install
-
-**Claude Code (plugin marketplace)**
-
-```bash
-claude plugin marketplace add 0xtrvkc/playsafe
-```
-
-```bash
-claude plugin install playsafe@playsafe
-```
-
-Or inside a session: `/plugin marketplace add 0xtrvkc/playsafe`, then `/plugin install playsafe@playsafe`.
-
-**Claude Code (manual)**
-
-```bash
-git clone https://github.com/0xtrvkc/playsafe.git
-```
-
-```bash
-cp -r playsafe/skills/playsafe ~/.claude/skills/
-```
-
-**claude.ai**
-
-- New to this? Follow [HOW-TO-USE.md](HOW-TO-USE.md), a step-by-step guide with no coding.
-- Download [`playsafe.zip`](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip), or build it with `python3 tools/package.py`.
-- Upload it from Plugins in the sidebar (Add, then Upload plugin), or from Customize, then Skills, on older menus.
-- Turn on code execution so the calculators and charts can run. Without it, the skill still answers, but only with simple arithmetic, and it says so.
-
-**Other agents (skills.sh)**
-
-```bash
-npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
-```
-
-Then just ask, for example: "I risk 3% per trade and win 45% at 2:1. Is that ok?"
 
 ## How it is built
 
