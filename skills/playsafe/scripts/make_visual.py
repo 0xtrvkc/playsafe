@@ -21,7 +21,14 @@ user's numbers) and "With the suggested fix" (the one change PlaySafe
 suggests, set with the --fix-* options or sensible defaults). Buttons switch
 between them, each switch replays the animation, and a strip shows the key
 number before and after. Open the file with #fix to start on the fix, or
-#auto to switch every few seconds. Motion is skipped for people who set
+#auto to switch every few seconds.
+
+With --chain, a "safety chain" sits above the chart: nine checks in order
+(edge, test on new data, win rate, win size vs loss size, average result,
+chance of a wipe-out, bet size ceiling, practice runs, costs). Green passes,
+red is not passing, blue is missing because the user did not say. The chain
+switches with the scenes, and links the fix turns green are marked "Fixed".
+Motion is skipped for people who set
 "reduce motion" on their device.
 """
 import argparse
@@ -529,16 +536,160 @@ CSS += """
 @media (prefers-reduced-motion:reduce){#stage,.diff .v{transition:none}.sw button.fix.hint{animation:none}}
 """
 
+# ---- the safety chain: every check in order, green pass / red not passing / blue missing
+LINKS = [
+    ("edge", "Find an edge", "Edge"),
+    ("test", "Test it on new data", "Backtest + walk-forward"),
+    ("winrate", "Win rate", "Win rate"),
+    ("payoff", "Win size vs loss size", "Risk : reward"),
+    ("expectancy", "Average result per trade", "Expectancy"),
+    ("ruin", "Chance of a wipe-out", "Risk of ruin"),
+    ("kelly", "Bet size ceiling", "Kelly criterion"),
+    ("montecarlo", "Many practice runs", "Monte Carlo"),
+    ("costs", "Trading costs", "Execution cost"),
+]
+STATUS = {"pass": "p", "ok": "p", "fail": "f", "not passing": "f", "missing": "m", "unknown": "m"}
+WORD = {"p": "Pass", "f": "Not passing", "m": "Missing"}
+MISSING_NOTE = "You didn't say. Tell me and I can check it."
+ICON = {"p": '<path d="M8 13l3.5 3.5L17 9"/>', "f": '<path d="M8.5 8.5l8 8M16.5 8.5l-8 8"/>',
+        "m": '<path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".6"/>'}
+
+
+def _status(word):
+    s = STATUS.get(str(word).strip().lower())
+    if s is None:
+        raise ValueError(f"chain status must be pass, fail or missing, not {word!r}")
+    return s
+
+
+def load_chain(spec):
+    """--chain: inline JSON or a path to a JSON file. Keys are link names
+    (edge, test, winrate, payoff, expectancy, ruin, kelly, montecarlo, costs).
+    Each value is "fail: note" (same in both scenes) or
+    {"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}.
+    Links left out are shown as missing (blue)."""
+    if spec is None:
+        return None
+    import json
+    text = spec.strip()
+    if not text.startswith("{"):
+        with open(spec, encoding="utf-8") as fh:
+            text = fh.read()
+    raw = json.loads(text)
+    keys = [k for k, _, _ in LINKS]
+    bad = [k for k in raw if k not in keys]
+    if bad:
+        raise ValueError(f"unknown chain link(s) {', '.join(bad)}; use {', '.join(keys)}")
+    chain = {}
+
+    def cap(note):  # notes start with a capital, however they were written
+        return note[:1].upper() + note[1:]
+    for k in keys:
+        v = raw.get(k)
+        if v is None:
+            chain[k] = (("m", MISSING_NOTE), ("m", MISSING_NOTE))
+            continue
+        if isinstance(v, str):
+            st, _, note = v.partition(":")
+            now = (_status(st), cap(note.strip()) or WORD[_status(st)])
+            chain[k] = (now, now)
+            continue
+        now = (_status(v.get("now", "missing")), cap(v.get("note") or MISSING_NOTE))
+        fix = (_status(v.get("fix", now[0])), cap(v.get("fix_note") or now[1]))
+        chain[k] = (now, fix)
+    return chain
+
+
+def chain_counts(chain, i):
+    c = {"p": 0, "f": 0, "m": 0}
+    for k, _, _ in LINKS:
+        c[chain[k][i][0]] += 1
+    return c
+
+
+def chain_html(chain, i):
+    """The chain for scene i (0 = now, 1 = with the fix)."""
+    c = chain_counts(chain, i)
+    lis, fixed, left = [], 0, []
+    for n, (k, name, term) in enumerate(LINKS, 1):
+        st, note = chain[k][i]
+        was = chain[k][0][0]
+        chg = " chg" if i and st == "p" and was != "p" else ""
+        fixed += bool(chg)
+        if st != "p":
+            left.append(str(n))
+        lis.append(f'<li class="lk {st}{chg}" style="--d:{0.2 + (n - 1) * 0.22:.2f}s">'
+                   f'<div class="dot"><span class="n">{n}</span><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[st]}</svg></div>'
+                   f'<div class="tx"><div class="t">{esc(name)} <span class="q">{esc(term)}</span></div>'
+                   f'<div class="s">{esc(note)}</div></div><div class="tag">{WORD[st]}</div></li>')
+    if i == 0:
+        if c["f"]:
+            tip = "A chain is only as strong as its weakest link. Fix the red links first" + (", then fill in the blue ones." if c["m"] else ".")
+        elif c["m"]:
+            tip = "No red links. Fill in the blue ones so they can be checked too."
+        else:
+            tip = "Every link passes on the numbers given."
+    else:
+        tip = (f"{fixed} red link{'s turn' if fixed != 1 else ' turns'} green with the fix. " if fixed else "")
+        tip += ("Still to do: link " + ", ".join(left) + "." if len(left) == 1 else
+                "Still to do: links " + ", ".join(left[:-1]) + " and " + left[-1] + "." if left else "Every link passes with the fix.")
+    return (f'<div class="chainbox"><div class="sum"><span class="ch-h">Your safety chain</span>'
+            f'<span class="pill p"><i></i>{c["p"]} passed</span><span class="pill f"><i></i>{c["f"]} not passing</span>'
+            f'<span class="pill m"><i></i>{c["m"]} missing</span></div>'
+            f'<ol class="chain" aria-label="Every check, in order">{"".join(lis)}</ol><div class="weak">{esc(tip)}</div></div>')
+
+
+CSS += """
+.chainbox{margin:12px 20px 4px;border:3px solid #EEF3F9;border-radius:18px;padding:12px 14px 12px}
+.sum{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ch-h{font-weight:900;font-size:15px;color:#1B2A4A;margin-right:4px}
+.pill{font-weight:800;font-size:13px;padding:5px 11px;border-radius:999px;display:flex;gap:6px;align-items:center}
+.pill i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pill.p{background:#EEFAF1;color:#1D7A35}.pill.p i{background:#2BA84A}
+.pill.f{background:#FFF1F2;color:#B42332}.pill.f i{background:#E63946}
+.pill.m{background:#EAF2FF;color:#1A56C4}.pill.m i{background:#1F6FEB}
+ol.chain{list-style:none;margin:10px 0 8px;padding:0}
+.lk{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;position:relative;padding:5px 0;opacity:0;animation:lkin .45s cubic-bezier(.34,1.56,.64,1) var(--d) forwards}
+.lk:not(:last-child)::after{content:"";position:absolute;left:18px;top:42px;width:4px;height:calc(100% - 34px);border-radius:2px;background:#DCE6F2;transform-origin:top;transform:scaleY(0);animation:lklink .3s ease-out calc(var(--d) + .2s) forwards}
+.lk.p:not(:last-child)::after{background:#2BA84A}
+.lk.f:not(:last-child)::after{background:repeating-linear-gradient(#E63946 0 6px,transparent 6px 11px)}
+.lk.m:not(:last-child)::after{background:repeating-linear-gradient(#1F6FEB 0 3px,transparent 3px 8px)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;position:relative;z-index:1;background:#F6F9FD;border:4px solid #DCE6F2;animation:lkfill .3s ease-out calc(var(--d) + .12s) forwards}
+.dot svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:fade .2s ease-out calc(var(--d) + .28s) forwards}
+.dot .n{position:absolute;top:-7px;right:-7px;background:#fff;border:2px solid #DCE6F2;color:#52607A;font-size:10px;font-weight:900;width:19px;height:19px;border-radius:50%;display:grid;place-items:center}
+.lk.p .dot{--c:#2BA84A}.lk.f .dot{--c:#E63946}
+.lk.f .dot{animation:lkfill .3s ease-out calc(var(--d) + .12s) forwards,lkshake .45s ease-in-out calc(var(--d) + .42s) 1}
+.lk.m .dot{animation:lkfillm .3s ease-out calc(var(--d) + .12s) forwards,lkring 1.8s ease-in-out calc(var(--d) + 1s) infinite}
+.lk.m .dot svg{stroke:#1F6FEB}
+.lk .t{font-weight:800;font-size:14.5px;color:#2B3A55}
+.lk .q{font-weight:700;font-size:11px;color:#8A97AD;background:#F2F5FA;padding:2px 7px;border-radius:6px;margin-left:3px;white-space:nowrap}
+.lk .s{font-size:13px;color:#52607A;margin-top:2px;line-height:1.4}
+.lk .tag{font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.lk.p .tag{background:#EEFAF1;color:#1D7A35}.lk.f .tag{background:#FFF1F2;color:#B42332}.lk.m .tag{background:#EAF2FF;color:#1A56C4;border:2px dashed #1F6FEB}
+.lk.f .tx{background:linear-gradient(90deg,#FFF1F2,transparent);border-radius:10px;padding:3px 8px;margin-left:-8px}
+.lk.chg .t::before{content:"Fixed";font-size:10.5px;font-weight:900;color:#fff;background:#2BA84A;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:2px}
+.weak{padding:9px 13px;border-radius:12px;background:#FFF8DC;font-size:13.5px;font-weight:700;color:#52607A}
+#chain{transition:opacity .25s ease}#chain.out{opacity:0}
+@keyframes lkin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes lklink{to{transform:scaleY(1)}}
+@keyframes lkfill{to{background:var(--c);border-color:var(--c)}}
+@keyframes lkfillm{to{background:#EAF2FF;border-color:#1F6FEB;border-style:dashed}}
+@keyframes lkring{0%,100%{box-shadow:0 0 0 0 rgba(31,111,235,.35)}50%{box-shadow:0 0 0 8px rgba(31,111,235,0)}}
+@keyframes lkshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@media (max-width:560px){.lk{grid-template-columns:40px 1fr}.lk .tag{display:none}}
+@media (prefers-reduced-motion:reduce){.lk,.lk::after,.dot,.dot svg{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}#chain{transition:none}}
+"""
+
 JS = """
 (function(){
 var scenes=[].slice.call(document.querySelectorAll('template.scene')),stage=document.getElementById('stage'),
  cap=document.getElementById('cap'),sub=document.getElementById('sub'),btns=[].slice.call(document.querySelectorAll('.sw button')),
- vals=[].slice.call(document.querySelectorAll('.diff .v')),cur=0,timer=null;
+ vals=[].slice.call(document.querySelectorAll('.diff .v')),chains=[].slice.call(document.querySelectorAll('template.chain')),chain=document.getElementById('chain'),cur=0,timer=null;
 function show(i,instant){cur=i;var t=scenes[i];
  btns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
- vals.forEach(function(v,k){v.classList.toggle('on',k===i);});
- function swap(){stage.innerHTML='';stage.appendChild(t.content.cloneNode(true));cap.textContent=t.dataset.cap;sub.textContent=t.dataset.sub;stage.classList.remove('out');}
- if(instant){swap();return;} stage.classList.add('out'); setTimeout(swap,250);}
+ vals.forEach(function(v){v.classList.toggle('on',v.classList.contains(i?'fix':'now'));});
+ function swap(){stage.innerHTML='';stage.appendChild(t.content.cloneNode(true));if(chain&&chains[i]){chain.innerHTML='';chain.appendChild(chains[i].content.cloneNode(true));chain.classList.remove('out');}cap.textContent=t.dataset.cap;sub.textContent=t.dataset.sub;stage.classList.remove('out');}
+ if(instant){swap();return;} stage.classList.add('out');if(chain)chain.classList.add('out'); setTimeout(swap,250);}
 btns.forEach(function(b,k){b.addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}b.classList.remove('hint');show(k);});});
 document.getElementById('rp').addEventListener('click',function(){show(cur);});
 var h=location.hash; show(h==='#fix'&&scenes.length>1?1:0,true);
@@ -549,7 +700,7 @@ if(scenes.length>1){ if(h==='#auto'){timer=setInterval(function(){show(1-cur);},
 """
 
 
-def render(kind, scenes, title, fix_desc):
+def render(kind, scenes, title, fix_desc, chain=None):
     """scenes: list of (body, caption, sub, key) for "now" and, if any, "fix"."""
     tpls = "".join(f'<template class="scene" data-cap="{esc(c)}" data-sub="{esc(s)}">'
                    f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></template>'
@@ -563,6 +714,15 @@ def render(kind, scenes, title, fix_desc):
         if k0 and k1:
             diff = (f'<div class="diff"><span class="m">{esc(k0[0])}</span><span class="v now on">{esc(k0[1])}</span>'
                     f'<span class="ar">&rarr;</span><span class="v fix">{esc(k1[1])}</span></div>')
+    ch = ""
+    if chain:
+        ctpl = "".join(f'<template class="chain">{chain_html(chain, i)}</template>' for i in range(len(scenes)))
+        ch = f'<div id="chain">{chain_html(chain, 0)}</div>{ctpl}'
+        if len(scenes) > 1:
+            n = len(LINKS)
+            diff += (f'<div class="diff"><span class="m">Links in your safety chain that pass</span>'
+                     f'<span class="v now on">{chain_counts(chain, 0)["p"]} of {n}</span><span class="ar">&rarr;</span>'
+                     f'<span class="v fix">{chain_counts(chain, 1)["p"]} of {n}</span></div>')
     b, c, s, k = scenes[0]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -570,6 +730,7 @@ def render(kind, scenes, title, fix_desc):
 <body><div class="card">
 <div class="hd"><h1>{esc(title)}</h1><button id="rp" type="button">Replay</button></div>
 {sw}{diff}
+{ch}
 <div class="cap" id="cap">{esc(c)}</div><div class="sub" id="sub">{esc(s)}</div>
 <div id="stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></div>{tpls}
 <div class="ft">playsafe. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
@@ -611,6 +772,9 @@ def build_parser():
     g.add_argument("--fix-cost-scale", type=float, default=0.5, help="costs: share of costs left (default 0.5)")
     g.add_argument("--fix-loss-pct", type=float, help="recovery (default: half the loss)")
     g.add_argument("--no-fix", action="store_true", help="draw only the current numbers")
+    ap.add_argument("--chain", help="safety chain above the chart: inline JSON or a JSON file. Keys: "
+                    + ", ".join(k for k, _, _ in LINKS) + '. Values: "fail: note" or '
+                    '{"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}. Left-out links show as missing.')
     return ap
 
 
@@ -622,12 +786,13 @@ def main(argv=None):
         scenes = [fn(a, b, "now")]
         if b is not None:
             scenes.append(fn(b, a, "fix"))
-    except ValueError as e:
+        chain = load_chain(a.chain)
+    except (ValueError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     out = a.out or f"{a.chart}.html"
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(render(a.chart, scenes, title, desc))
+        fh.write(render(a.chart, scenes, title, desc, chain))
     print(out)
     print(f"caption: {scenes[0][1]}")
     if len(scenes) > 1:
@@ -635,6 +800,10 @@ def main(argv=None):
         print(f"fix caption: {scenes[1][1]}")
         if scenes[0][3] and scenes[1][3]:
             print(f"difference: {scenes[0][3][0]}: {scenes[0][3][1]} now, {scenes[1][3][1]} with the fix")
+    if chain:
+        for i, name in enumerate(["chain", "fix chain"][:len(scenes)]):
+            c = chain_counts(chain, i)
+            print(f"{name}: {c['p']} pass, {c['f']} not passing, {c['m']} missing")
     return 0
 
 

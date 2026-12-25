@@ -56,6 +56,12 @@ Runs thousands of simulated futures to show your chance of a big drop
 Tells you whether your win rate and track record are real or just luck
 ```
 ```
+Shows a safety chain of nine checks: green passes, red fails, blue is missing
+```
+```
+Switches the chart between what happens now and with the suggested fix
+```
+```
 Explains every answer in plain words, with the full maths underneath
 ```
 ```
@@ -90,7 +96,8 @@ Most new traders lose money. Usually it isn't a bad strategy. It's betting too m
 - Then 3 to 6 short reasons, and the smallest change that fixes the problem.
 - Everything is explained so simply a five-year-old could follow: piggy banks, cookies, borrowed toys.
 - "The numbers in detail" adds the full maths for anyone who wants it.
-- An animated chart shows what could happen to your account.
+- An animated chart shows what could happen to your account, now and with the fix, at the press of a button.
+- Above it, a safety chain of nine checks: green passes, red is not passing, blue is missing.
 
 ## Frameworks & tools
 
@@ -144,36 +151,37 @@ I risk 5% of my account per trade. I win about 55% of the time and my wins and l
 ## See it in action: the result
 
 ```
-**DANGER: 5% is too much to bet each time on a small, unproven edge.**
+**DANGER: you're betting too many marbles each game for such a small, unproven lead.**
 
 **Why**
-- You win 55 games out of 100. That's only a little better than a coin flip.
+- You win about 55 games out of 100. That's only a little better than a coin flip.
 - You bet 5 of every 100 dollars each time. Lose 8 in a row and about a third of your piggy bank is gone.
-- That can happen. Over 250 trades, a streak of 8 losses shows up about 1 time in 5.
-- I ran your numbers 5,000 times. In 94 out of 100 runs, the piggy bank fell 30% or more from its highest point.
-- 80 trades is too few to trust, like judging a coin after a few flips. Your true win rate could be 44%, and then you'd lose money.
+- That streak isn't rare. Over 250 trades, it happens about 1 time in 5.
+- I played your numbers 5,000 times on a computer. In 94 out of 100 runs, the piggy bank fell 30% or more at some point.
+- 80 trades is a small test. Your true win rate could be anywhere from 44% to 65%, and below 50% you lose money.
 
 **Fix**
-- Bet 1 of every 100 dollars instead of 5. Then a 30% fall happens in fewer than 1 run in 100.
-- Subtract your fees from your results. They're like a friend taking a bite of every cookie, and your edge is small.
-- Keep writing down every trade, and check your win rate again after 200.
+- Bet 1 marble out of 100, not 5. If you really win 55%, a 30% fall then happens in fewer than 1 run in 100.
+- Add up your fees. You didn't mention them, and each one takes a cookie from a small jar.
+- Check your win rate again at 200 trades. That's a better test, but still not proof.
 
 **The numbers in detail**
-- Expectancy (average result per trade): 0.55 x 1 - 0.45 x 1 = +0.10R before costs, where R is the amount you risk. Break-even win rate is 50%.
-- Win rate, 95% range (Wilson, 44 wins of 80): 44.1% to 65.4%. That includes break-even.
+- Average result: 0.55 x 1 - 0.45 x 1 = +0.10R per trade before costs. R is the amount you risk on one trade.
+- Break-even win rate: 1 / (1 + 1) = 50% before costs.
+- Win rate, 95% range (Wilson, assuming 44 wins in 80): 44.1% to 65.4%.
 
 | Over 250 trades | 5% risk | 1% risk |
 |---|---|---|
-| Chance of a 30% drawdown (fall from a peak) | 94% | 0.1% |
-| Typical worst drawdown | 45% | 11% |
-| Median gain | +143% | +26% |
-| Chance of ending below where you started | 13% | 6% |
+| Chance of a 30% fall | 94% | 0.1% |
+| Typical worst fall | 45% | 11% |
+| Worst fall, unluckiest 1 in 20 | 68% | 19% |
+| Typical end result | +143% | +26% |
 
-- The bigger gain at 5% is only real if your 55% is real, and 80 trades can't show that yet.
-- Full Kelly (the most you'd ever risk, not a target) is 10% if 55% is true. If your true win rate is 50% or less, it's zero.
-- This assumes no costs, independent trades and equal-sized wins and losses. Real drawdowns can be deeper.
+- The trade-off is slower growth at 1%. The bigger gain at 5% only counts if your 55% is real.
+- Kelly, the bet size above which extra risk hurts growth, is 10% here. It's a ceiling, not a target, and it drops to zero if you really win 50%.
+- This assumes independent trades, equal wins and losses, and no costs. Real falls can be deeper.
 
-**Chart:** `risk-fan.html` opens an animated picture of the same trades at two bet sizes: at 5% most runs crash through the -30% line, at 1% none do.
+The chart, `risk-chart.html`, switches between 5% and 1% risk. It uses a separate set of simulated runs, so its figures differ slightly (93 in 100, not 94).
 
 General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 ```

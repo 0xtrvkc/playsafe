@@ -57,5 +57,28 @@ class Visuals(unittest.TestCase):
             self.assertEqual(ticks[0], ticks[1])
 
 
+    def test_chain_above_chart(self):
+        import json
+        spec = json.dumps({"edge": "pass: Wins beat losses.", "test": "fail: 80 trades is too few.",
+                           "ruin": {"now": "fail", "note": "10 losses take 40%.", "fix": "pass", "fix_note": "10 losses take 10%."}})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "c.html")
+            p = subprocess.run([sys.executable, SCRIPT, "fan", "--risk-pct", "0.05", "--chain", spec, "--out", out], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            html = open(out, encoding="utf-8").read()
+            self.assertEqual(html.count('<template class="chain">'), 2)
+            self.assertLess(html.index('id="chain"'), html.index('id="stage"'))  # chain sits above the chart
+            self.assertIn("chain: 1 pass, 2 not passing, 6 missing", p.stdout)
+            self.assertIn("fix chain: 2 pass, 1 not passing, 6 missing", p.stdout)
+            self.assertIn('class="lk p chg"', html)  # the link the fix turns green is marked
+            self.assertIn("Links in your safety chain that pass", html)
+
+    def test_chain_rejects_bad_input(self):
+        for spec in ('{"edgy": "pass: x"}', '{"edge": "maybe: x"}'):
+            p = subprocess.run([sys.executable, SCRIPT, "fan", "--chain", spec, "--out", os.devnull], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 2, spec)
+            self.assertIn("error:", p.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

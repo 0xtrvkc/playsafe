@@ -163,6 +163,13 @@ Every chart has two scenes on the same axes: "What happens now" (their numbers) 
 - If you give none, the script picks a sensible default and prints it on the `fix:` line. Check it matches your Fix bullets.
 - The script also prints a `difference:` line, such as "Chance of a 30% fall: 93 in 100 now, 0 in 100 with the fix". You may use it in the answer.
 
+Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
+- Write a small JSON file and pass its path: `--chain chain.json`. Keys, in order: `edge`, `test` (tested on new data, enough trades), `winrate`, `payoff` (win size vs loss size), `expectancy`, `ruin`, `kelly`, `montecarlo`, `costs`.
+- A link that is the same in both scenes: `"test": "fail: 80 trades is too few."`. A link your fix changes: `"ruin": {"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}`.
+- Leave out a link they gave no numbers for. It shows as missing. Never mark a link pass or fail without a number behind it.
+- Notes are one short line each, in the same plain words as your Why bullets, with the numbers you computed.
+- The script prints `chain:` and `fix chain:` counts, for example "4 pass, 4 not passing, 1 missing". These must match your verdict: red links mean WARNING or DANGER.
+
 Picking inputs:
 - Use the user's numbers when they gave them.
 - If they gave none (a concept or first-timer question), use simple example numbers and say so in one line: "Example numbers, not yours: 1% vs 5% risk." Good defaults: `fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.5 --avg-win 1.2`, `streak --risk-pct 0.05 --fix-risk 0.01 --run 10 --loss-rate 0.5 --trades 200`, `liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03`, `recovery --loss-pct 0.3 --fix-loss-pct 0.1`.

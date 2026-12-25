@@ -10,15 +10,54 @@
   {
    "name": "Bash",
    "input": {
-    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md references/verdict-rules.md references/style.md; for c in \"check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44\" \"montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3\" \"montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3\" \"wilson --wins 44 --trades 80 --breakeven 0.5\" \"streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05\" \"streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.01\" \"kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05\" \"expectancy --win-rate 0.55 --avg-win 1 --avg-loss 1\"; do echo \"== $c\"; python3 scripts/risk_calc.py $c; done; python3 scripts/make_visual.py fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.55 --avg-win 1 --out /tmp/tmp8le96aeg/risk_fan.html",
-    "description": "Read skill references, run risk calculators and build the chart"
+    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md references/verdict-rules.md | head -c 22000; S=scripts/risk_calc.py\npython3 $S check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44\nfor r in 0.05 0.01; do python3 $S montecarlo --risk-pct $r --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 $S streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct $r; done\npython3 $S wilson --wins 44 --trades 80 --breakeven 0.5\npython3 $S kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05\npython3 $S expectancy --win-rate 0.55 --avg-win 1 --avg-loss 1 --cost 0.05\npython3 scripts/make_visual.py fan --help",
+    "description": "Read the examples and run the risk calculations"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/style.md"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "cat /home/user/playsafe/skills/playsafe/references/examples.md /home/user/playsafe/skills/playsafe/references/verdict-rules.md",
-    "description": "Read worked examples and verdict rules"
+    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/risk_calc.py check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44",
+    "description": "Get the risk verdict"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3 && python3 scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
+    "description": "Simulate 5% and 1% risk"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/risk_calc.py streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05 && python3 scripts/risk_calc.py streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.01 && python3 scripts/risk_calc.py wilson --wins 44 --trades 80 --breakeven 0.5 && python3 scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05 && python3 scripts/risk_calc.py expectancy --win-rate 0.55 --avg-win 1 --avg-loss 1",
+    "description": "Calculate streaks, sample confidence, Kelly and expectancy"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/make_visual.py fan --help",
+    "description": "Show chart options"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/examples.md"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/verdict-rules.md"
    }
   },
   {
@@ -31,50 +70,57 @@
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
-    "description": "Simulate at 5% risk"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
+    "description": "Simulate 5% and 1% risk"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
-    "description": "Simulate at 1% risk"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 250 --run 8 --risk-pct 0.05; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 250 --run 8 --risk-pct 0.01; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py wilson --wins 44 --trades 80 --breakeven 0.5; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py expectancy --win-rate 0.55 --avg-win 1 --avg-loss 1",
+    "description": "Calculate streaks, sample range, Kelly and expectancy"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05",
-    "description": "Compute losing streak odds"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --help",
+    "description": "Show chart options"
+   }
+  },
+  {
+   "name": "Write",
+   "input": {
+    "file_path": "/tmp/tmpza4uarr3/chain.json",
+    "content": "{\n  \"edge\": \"fail: your true win rate could be 44% to 65%, so the edge isn't proven.\",\n  \"test\": \"fail: 80 trades is too few to tell skill from luck.\",\n  \"winrate\": \"pass: you win 55%, and you need 50% to stay even before costs.\",\n  \"payoff\": \"pass: wins and losses are the same size, which works above 50% wins.\",\n  \"expectancy\": \"pass: +0.10R per trade before costs, if 55% is real.\",\n  \"ruin\": {\"now\": \"fail\", \"note\": \"about a 1 in 8 chance of losing half at some point.\", \"fix\": \"pass\", \"fix_note\": \"at 1% risk, losing half is very unlikely if 55% is real.\"},\n  \"kelly\": {\"now\": \"pass\", \"note\": \"5% is half of the 10% ceiling, if 55% is real.\", \"fix\": \"pass\", \"fix_note\": \"1% is far below the 10% ceiling.\"},\n  \"montecarlo\": {\"now\": \"fail\", \"note\": \"94 in 100 runs fell 30% or more.\", \"fix\": \"pass\", \"fix_note\": \"fewer than 1 in 100 runs fell 30% or more.\"}\n}\n"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05",
-    "description": "Compute the Kelly ceiling"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.01",
+    "description": "Check the chance of halving at 1% risk"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.55 --avg-win 1 --out /tmp/tmp8le96aeg/risk_fan.html",
-    "description": "Build the animated risk chart"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3 --chain /tmp/tmpza4uarr3/chain.json --out /tmp/tmpza4uarr3/risk-chart.html",
+    "description": "Build the risk comparison chart"
    }
   },
   {
    "name": "SendUserFile",
    "input": {
     "files": [
-     "/tmp/tmp8le96aeg/risk_fan.html"
+     "/tmp/tmpza4uarr3/risk-chart.html"
     ],
-    "caption": "At 5% risk, 93 in 100 runs fall 30% or more within 250 trades. Switch to the second scene to see 1% risk.",
+    "caption": "Your account at 5% risk vs 1% risk. Use the buttons to switch.",
     "display": "render",
     "status": "normal"
    }
   }
  ],
- "answer": "**DANGER: 5% on each trade is too much, even if you really do win 55% of the time.**\n\n**Why**\n- You bet 5 of every 100 dollars on each trade. That's like putting 5 of your 100 marbles into every single game.\n- In about 93 of 100 practice runs of 250 trades, the account fell 30% or more at some point. Most of the time, the sandcastle loses a big chunk.\n- Ten losses in a row would take about 40 of every 100 dollars.\n- 80 trades is too few to trust your 55%. A coin can land heads 44 times out of 80 just by luck.\n- If 55% is real, you gain a little on average. Fees and other trading costs shrink that, and you didn't mention them.\n\n**Fix**\n- Risk 1 of every 100 dollars per trade, not 5. Falls of 30% or more then happened in fewer than 1 in 100 practice runs.\n- Keep writing down every trade, with its costs. Don't raise your risk because of these 80.\n\n**The numbers in detail**\n- Average result: 0.55 \u00d7 1 \u2212 0.45 \u00d7 1 = +0.10R per trade before costs. R is the amount you risk on one trade.\n- Your true win rate could be as low as 44.1% (95% range, assuming 44 wins in 80). Break-even is 50% before costs.\n- Ten straight losses: 1 \u2212 0.95^10 = 40%. The chance of that run is about 4 in 100 over 200 trades.\n- Kelly, a ceiling on bet size and not a target, is 10% if 55% is exact. At a true 50% it is zero, so no bet size would be safe.\n- Simulation: 5,000 runs of 250 trades, with equal-sized wins and losses and no costs. Trades are treated as independent, so clustered losses would make the falls deeper.\n\nThe chart is in `risk_fan.html`: switch between \"What happens now\" (5%) and \"With the suggested fix\" (1%).\n\nWhat do you pay in fees and spread per trade, compared with the amount you risk?\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
- "chart": "risk_fan.html"
+ "answer": "**DANGER: you're betting too many marbles each game for such a small, unproven lead.**\n\n**Why**\n- You win about 55 games out of 100. That's only a little better than a coin flip.\n- You bet 5 of every 100 dollars each time. Lose 8 in a row and about a third of your piggy bank is gone.\n- That streak isn't rare. Over 250 trades, it happens about 1 time in 5.\n- I played your numbers 5,000 times on a computer. In 94 out of 100 runs, the piggy bank fell 30% or more at some point.\n- 80 trades is a small test. Your true win rate could be anywhere from 44% to 65%, and below 50% you lose money.\n\n**Fix**\n- Bet 1 marble out of 100, not 5. If you really win 55%, a 30% fall then happens in fewer than 1 run in 100.\n- Add up your fees. You didn't mention them, and each one takes a cookie from a small jar.\n- Check your win rate again at 200 trades. That's a better test, but still not proof.\n\n**The numbers in detail**\n- Average result: 0.55 x 1 - 0.45 x 1 = +0.10R per trade before costs. R is the amount you risk on one trade.\n- Break-even win rate: 1 / (1 + 1) = 50% before costs.\n- Win rate, 95% range (Wilson, assuming 44 wins in 80): 44.1% to 65.4%.\n\n| Over 250 trades | 5% risk | 1% risk |\n|---|---|---|\n| Chance of a 30% fall | 94% | 0.1% |\n| Typical worst fall | 45% | 11% |\n| Worst fall, unluckiest 1 in 20 | 68% | 19% |\n| Typical end result | +143% | +26% |\n\n- The trade-off is slower growth at 1%. The bigger gain at 5% only counts if your 55% is real.\n- Kelly, the bet size above which extra risk hurts growth, is 10% here. It's a ceiling, not a target, and it drops to zero if you really win 50%.\n- This assumes independent trades, equal wins and losses, and no costs. Real falls can be deeper.\n\nThe chart, `risk-chart.html`, switches between 5% and 1% risk. It uses a separate set of simulated runs, so its figures differ slightly (93 in 100, not 94).\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
+ "chart": "risk-chart.html"
 }
