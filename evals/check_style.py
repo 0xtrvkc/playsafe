@@ -12,13 +12,22 @@ BANNED_WORDS = [
     "delve", "crucial", "pivotal", "landscape", "tapestry", "testament", "underscore",
     "showcase", "foster", "enhance", "navigate", "robust", "seamless", "realm",
     "empower", "harness", "elevate", "holistic", "nuanced", "multifaceted",
+    "intricate", "meticulous", "commendable", "camaraderie", "genuinely", "load-bearing",
 ]
 BANNED_PHRASES = [
     "it's important to note", "it is important to note", "it's worth noting", "in today's market",
     "in the world of trading", "at the end of the day", "when it comes to", "plays a key role",
     "great question", "i hope this helps", "happy trading", "trade safe", "in conclusion",
-    "let me know if you have", "certainly!", "absolutely!",
+    "let me know if you have", "certainly!", "absolutely!", "matters because", "as an ai language model",
+    "the single most", "without sacrificing",
 ]
+# Thai translationese and stock AI phrases (references/style-th.md)
+THAI_BANNED = [
+    "ทำการ", "นำมาซึ่ง", "มันเป็นอะไรที่", "มันเป็นการยาก", "ในแง่ของ", "จากมุมมองของ", "ง่ายต่อการ",
+    "มีบทบาทสำคัญ", "ถือเป็นก้าวสำคัญ", "สะท้อนให้เห็นถึง", "ยกระดับ", "สร้างคุณค่า", "ในยุคปัจจุบัน",
+    "ในท้ายที่สุด", "หวังว่าจะเป็นประโยชน์", "เป็นคำถามที่ดี", "นะค่ะ", "ไม่ใช่แค่",
+]
+THAI = re.compile("[\u0E00-\u0E7F]")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F02F\U0001F900-\U0001F9FF\u2B50\u2B55\u2705\u274C\u26A0]")
 LABEL_BULLET = re.compile(r"^\s*[-*]\s+\*\*[^*]+\*\*\s*:", re.M)
 
@@ -44,6 +53,14 @@ def check(text, is_answer=True):
     for p in BANNED_PHRASES:
         if p in low:
             problems.append(f"banned phrase: {p}")
+    for p in THAI_BANNED:
+        if p in low:
+            problems.append(f"Thai banned phrase: {p}")
+    if THAI.search(body):
+        # Royal Society spacing: a space between Thai and digits or Latin letters
+        m = re.search("[\u0E01-\u0E4F][0-9A-Za-z]|[0-9A-Za-z%][\u0E01-\u0E2E]", body)
+        if m:
+            problems.append(f"no space between Thai and a number or English word: '{m.group(0)}'")
     if is_answer:
         if LABEL_BULLET.search(body):
             problems.append("uses '**Label**: text' bullets")
@@ -75,7 +92,8 @@ def main(argv):
                     path = os.path.join(dirpath, f)
                     text = open(path, encoding="utf-8").read()
                     # the ban lists themselves are allowed to name banned words
-                    if f in ("style.md",) or f == "SKILL.md":
+                    if f in ("style.md", "style-th.md") or f == "SKILL.md":
+                        text = re.sub(r"(?s)## Particles.*?## Trading terms", "", text)
                         text = re.sub(r"(?s)## Ban list.*?## Before and after", "", text)
                         text = re.sub(r"(?m)^- Never use:.*$", "", text)
                         text = re.sub(r"(?s)Before:\n>.*?After:", "", text)

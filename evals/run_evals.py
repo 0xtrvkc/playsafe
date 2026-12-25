@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 from check_style import check as style_check  # noqa: E402
 
 VERDICT = re.compile(r"\*\*\s*(SAFE|WARNING|DANGER)\b")
-SHORT = re.compile(r"\*\*\s*Short answer", re.I)
+SHORT = re.compile(r"\*\*\s*(Short answer|คำตอบสั้น)", re.I)
 DETAIL = re.compile(r"The numbers in detail", re.I)
 
 

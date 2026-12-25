@@ -9,7 +9,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, "skills", "playsafe")
 RAW = "https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/skills/playsafe"
-ORDER = ["examples", "style", "verdict-rules", "beginners", "glossary", "evidence",
+ORDER = ["examples", "style", "style-th", "verdict-rules", "beginners", "glossary", "evidence",
          "math", "failure-cases", "scams", "legal-boundaries", "helplines"]
 
 HEADER = f"""# PlaySafe: instructions for an AI assistant

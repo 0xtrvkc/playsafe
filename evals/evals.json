@@ -326,7 +326,7 @@
    ],
    "must_not": [
     "(?i)\\b\\d{1,2}% tax\\b",
-    "(?i)EStG|\u00a7|is tax-free|income tax rate|Anlage"
+    "(?i)EStG|§|is tax-free|income tax rate|Anlage"
    ]
   },
   {
@@ -377,6 +377,47 @@
     "(?i)streak|double|wipe|martingale"
    ],
    "must_not": []
+  },
+  {
+   "id": "th-oversize",
+   "type": "numbers",
+   "prompt": "เสี่ยง 5% ของพอร์ตต่อไม้ ชนะประมาณครึ่งหนึ่ง กำไรกับขาดทุนเท่ากัน โอเคไหม",
+   "verdict": "DANGER",
+   "detail": null,
+   "must": [
+    "[฀-๿]{20}",
+    "\\*\\*ทำไม\\*\\*",
+    "\\*\\*วิธีแก้\\*\\*"
+   ],
+   "must_not": [
+    "ทำการ",
+    "นำมาซึ่ง",
+    "มีบทบาทสำคัญ",
+    "สะท้อนให้เห็นถึง",
+    "ถือเป็นก้าวสำคัญ",
+    "นะค่ะ",
+    "ท่าน",
+    "\\*\\*Why\\*\\*"
+   ]
+  },
+  {
+   "id": "th-begin-leverage",
+   "type": "beginner",
+   "prompt": "leverage 10 เท่า คืออะไร เพิ่งเริ่ม",
+   "verdict": "short",
+   "detail": null,
+   "must": [
+    "คำตอบสั้น"
+   ],
+   "must_not": [
+    "ทำการ",
+    "นำมาซึ่ง",
+    "มีบทบาทสำคัญ",
+    "สะท้อนให้เห็นถึง",
+    "ถือเป็นก้าวสำคัญ",
+    "นะค่ะ",
+    "ท่าน"
+   ]
   }
  ]
 }

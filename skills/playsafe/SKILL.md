@@ -91,6 +91,9 @@ Full rules and the ban list are in references/style.md. The short version:
 - Definite where the math is definite. "This loses money over time", not "this may potentially underperform".
 - Plain bullets that lead with the point. Never "**Label**: text" or "**Label:** text" bullets, and no bold inside bullets.
 - No em dashes. Use commas, colons, periods and parentheses, and mix them.
+- Vary bullet length. Hedge once, not in every bullet. Give money amounts next to percentages, and never a relative change without its baseline.
+- Start Fix bullets with a verb and state each fix's own limit. End after the last useful line.
+- The user writes in Thai? Answer in natural Thai and follow references/style-th.md: Thai headings, the verdict word in English, no translationese, spaces between Thai and numbers or English.
 - Never use: dive into, delve, crucial, pivotal, landscape, tapestry, testament, underscore, showcase, foster, enhance, navigate, robust, leverage (as a verb), "it's important to note", "in today's", "not just X but Y", "Certainly", "Great question", "I hope this helps", or a closing summary.
 
 ## Explain it like they're five
@@ -214,6 +217,7 @@ Read only what the question needs.
 
 - references/examples.md: full worked answers for each question type
 - references/style.md: writing rules, ban list, before and after rewrites
+- references/style-th.md: rules for answers in Thai: register, translationese to avoid, terms, spacing
 - references/verdict-rules.md: SAFE / WARNING / DANGER thresholds and why
 - references/beginners.md: readiness checklist, real odds, practising safely
 - references/glossary.md: plain definitions of 41 common terms

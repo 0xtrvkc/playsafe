@@ -10,7 +10,7 @@
 - ใช้ได้ทั้งคนที่ไม่เคยเทรดเลย และคนที่มีผลเทรดเป็นตารางยาวๆ
 - ไม่บอกว่าควรซื้อหรือขายอะไร เข้าตอนไหน หรือราคาจะไปทางไหน
 - ฟรี และเป็นโอเพนซอร์ส (MIT) ใช้ แชร์ หรือแก้ไขได้ตามสบาย
-- ถามเป็นภาษาไทยได้ คำตอบจะเป็นภาษาไทย แต่หัวข้อ (Why, Fix) และกราฟยังเป็นภาษาอังกฤษ
+- ถามเป็นภาษาไทยได้ คำตอบเป็นภาษาไทยที่อ่านเป็นธรรมชาติ หัวข้อเป็นไทย (ทำไม, วิธีแก้) มีแค่คำตัดสิน SAFE / WARNING / DANGER และตัวหนังสือในกราฟที่ยังเป็นภาษาอังกฤษ
 - [ดูวิดีโอสาธิต 40 วินาที](docs/demo/demo.mp4)
 
 ## วิธีติดตั้ง
@@ -312,11 +312,12 @@ The rules behind every answer:
 ```
 skills/playsafe/
   SKILL.md                 scope, answer shape, honesty and harm rules
-  references/              evidence, math, verdict rules, style, glossary, helplines, ...
+  references/              evidence, math, verdict rules, style (English and Thai), glossary, helplines, ...
   scripts/risk_calc.py     calculators (standard library only)
   scripts/make_visual.py   animated charts (standard library only)
 tests/                     unit tests for every calculator and chart
-evals/                     30 test prompts and an automatic grader
+evals/                     32 test prompts (2 in Thai) and an automatic grader
+docs/research/             the research behind the writing rules
 map/index.html             interactive A3 map of the full validation pipeline
 ```
 
