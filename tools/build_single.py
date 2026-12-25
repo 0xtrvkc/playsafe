@@ -32,10 +32,9 @@ Walking them through setup:
 
   Claude (claude.ai website or the Claude app). Permanent and fully tested.
   1. Download the skill file: https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip . Don't unzip it.
-  2. On claude.ai, open Settings, then Capabilities. Turn on "Code execution and file creation" (newer menus: "Create and edit files").
-  3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick playsafe.zip. Older menus: Customize, then Skills, then +, then Create skill, then Upload a skill.
-  4. Check that PlaySafe's switch is on.
-  5. Open a new chat and ask a trading question. No link needed any more.
+  2. Open https://claude.ai/plugins/new/upload and pick playsafe.zip. Or click Plugins in the left sidebar, then Add, then Upload plugin.
+  3. Check that PlaySafe's switch is on.
+  4. Open a new chat and ask a trading question. No link needed any more.
   On a work account, an admin may need to allow Skills first.
 
   ChatGPT. Works, but not tested by PlaySafe. Needs a plan that can create GPTs.

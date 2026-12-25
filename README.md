@@ -28,10 +28,9 @@
 ### ติดตั้งใน Claude
 
 1. ดาวน์โหลด [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip) ไม่ต้องแตกไฟล์
-2. ที่ [claude.ai](https://claude.ai) ไปที่ Settings แล้ว Capabilities จากนั้นเปิด "Code execution and file creation" (เมนูใหม่จะเรียกว่า "Create and edit files") เพื่อให้มันคำนวณและวาดกราฟได้
-3. กด Plugins ที่แถบด้านซ้าย แล้วกด Add ตามด้วย Upload plugin แล้วเลือกไฟล์ zip
-   - ถ้าแถบด้านซ้ายมี Customize แทน: ไปที่ Customize แล้ว Skills กด + แล้ว Create skill ตามด้วย Upload a skill
-4. เสร็จแล้ว เปิดแชตใหม่ แล้วใช้ได้เลยตั้งแต่นี้
+2. เปิดหน้า [อัปโหลดปลั๊กอิน](https://claude.ai/plugins/new/upload) ใน Claude แล้วเลือกไฟล์ zip
+   - หรือกด Plugins ที่แถบด้านซ้าย แล้วกด Add ตามด้วย Upload plugin
+3. เสร็จแล้ว เปิดแชตใหม่ แล้วใช้ได้เลยตั้งแต่นี้
 
 - ติดขัด? อ่านคู่มือทีละขั้น (ภาษาอังกฤษ) สำหรับคนที่ไม่เขียนโค้ด: [HOW-TO-USE.md](HOW-TO-USE.md)
 - ดาวน์โหลดไม่ได้? ดู [If something doesn't work](HOW-TO-USE.md#if-something-doesnt-work)
@@ -91,7 +90,6 @@ npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
 
 ถ้ามันไม่ทำงาน:
 - เช็กว่าเปิด PlaySafe อยู่: ใน Claude ดูที่ Plugins (หรือ Customize แล้ว Skills)
-- เช็กว่าเปิด "Code execution and file creation" แล้ว ใน Settings แล้ว Capabilities
 - เปิดแชตใหม่ แล้วพิมพ์ "use PlaySafe" ต่อท้ายคำถาม
 
 ## PlaySafe ช่วยอะไรได้บ้าง
@@ -158,10 +156,9 @@ It's free. Pick the app you use:
 ### Install in Claude
 
 1. Download [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip). Don't unzip it.
-2. On [claude.ai](https://claude.ai), go to Settings, then Capabilities, and turn on "Code execution and file creation" (newer menus call it "Create and edit files"). This lets it run the calculators and draw the charts.
-3. Click Plugins in the left sidebar, then Add, then Upload plugin, and pick the zip.
-   - If your sidebar shows Customize instead: go to Customize, then Skills, click +, then Create skill, then Upload a skill.
-4. Done. Start a new chat and it works from then on.
+2. Open Claude's [plugin upload page](https://claude.ai/plugins/new/upload) and pick the zip.
+   - Or click Plugins in the left sidebar, then Add, then Upload plugin.
+3. Done. Start a new chat and it works from then on.
 
 - Stuck? The full step-by-step guide, written for people who never code: [HOW-TO-USE.md](HOW-TO-USE.md).
 - Download blocked? See [If something doesn't work](HOW-TO-USE.md#if-something-doesnt-work).
@@ -227,7 +224,6 @@ How to tell it's working:
 
 If it doesn't switch on:
 - Check PlaySafe is turned on: in Claude, look under Plugins (or Customize, then Skills).
-- Make sure "Code execution and file creation" is on in Settings, then Capabilities.
 - Start a new chat and add "use PlaySafe" to your question.
 
 What the answer means, and more tips: [HOW-TO-USE.md](HOW-TO-USE.md#step-3-ask-it-something).

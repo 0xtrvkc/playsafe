@@ -38,16 +38,10 @@ Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and f
 
 ## Step 2: add it to Claude
 
-First, switch on the setting PlaySafe needs to do maths and draw charts:
-
 - Go to claude.ai and sign in.
-- Open Settings, then Capabilities.
-- Turn on "Code execution and file creation". In newer menus it's called "Create and edit files".
-
-Then upload the file:
-
-- Click Plugins in the left sidebar, then Add, then Upload plugin.
+- Open the plugin upload page: https://claude.ai/plugins/new/upload
 - Pick `playsafe.zip` from your Downloads folder.
+- Can't open that link? Click Plugins in the left sidebar, then Add, then Upload plugin.
 - It now shows under Your plugins. Make sure its switch is on.
 
 Older menu? If your sidebar shows Customize instead of Plugins:
