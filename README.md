@@ -1,13 +1,144 @@
 # PlaySafe
 
+**ภาษาไทย** · [English](#english)
+
+![PlaySafe ตอบคำถามใน Claude พร้อมห่วงโซ่ความปลอดภัยและแท็บกราฟ](docs/demo/screenshot-2-chart-fan.png)
+
+สกิลสำหรับ Claude ที่บอกว่าคุณอาจเสียเงินจากการเทรดได้อย่างไร และอะไรคือสิ่งเล็กที่สุดที่ต้องแก้ ก่อนที่คุณจะเอาเงินจริงไปเสี่ยง
+
+- อธิบายง่ายจนเด็ก 5 ขวบเข้าใจ (ลูกแก้ว กระปุกออมสิน ปราสาททราย) และมีตัวเลขจริงให้ดูต่อสำหรับคนที่อยากรู้ลึก
+- ใช้ได้ทั้งคนที่ไม่เคยเทรดเลย และคนที่มีผลเทรดเป็นตารางยาวๆ
+- ไม่บอกว่าควรซื้อหรือขายอะไร เข้าตอนไหน หรือราคาจะไปทางไหน
+- ฟรี และเป็นโอเพนซอร์ส (MIT) ใช้ แชร์ หรือแก้ไขได้ตามสบาย
+- ถามเป็นภาษาไทยได้ คำตอบจะเป็นภาษาไทย แต่หัวข้อ (Why, Fix) และกราฟยังเป็นภาษาอังกฤษ
+- [ดูวิดีโอสาธิต 40 วินาที](docs/demo/demo.mp4)
+
+## วิธีติดตั้ง
+
+เลือกแอปที่คุณใช้:
+
+| คุณใช้ | ทำแบบนี้ | ใช้เวลา |
+|---|---|---|
+| Claude (เว็บหรือแอปเดสก์ท็อป) | [ติดตั้งใน Claude](#th-claude) | 2 นาที |
+| Claude Code | [ติดตั้งใน Claude Code](#th-claude-code) | 1 คำสั่ง |
+| ChatGPT, Gemini หรือแชต AI อื่นๆ | [วางลิงก์บรรทัดเดียว](#th-any-ai) | 10 วินาที |
+| Codex, Cursor, Gemini CLI, Copilot | [ติดตั้งด้วย skills.sh](#th-coding-tools) | 1 คำสั่ง |
+
+<a id="th-claude"></a>
+### ติดตั้งใน Claude
+
+1. ดาวน์โหลด [playsafe.zip](https://github.com/0xtrvkc/playsafe/raw/stable/download/playsafe.zip) ไม่ต้องแตกไฟล์
+2. ที่ [claude.ai](https://claude.ai) ไปที่ Settings แล้ว Capabilities จากนั้นเปิด "Code execution and file creation" (เมนูใหม่จะเรียกว่า "Create and edit files") เพื่อให้มันคำนวณและวาดกราฟได้
+3. กด Plugins ที่แถบด้านซ้าย แล้วกด Add ตามด้วย Upload plugin แล้วเลือกไฟล์ zip
+   - ถ้าแถบด้านซ้ายมี Customize แทน: ไปที่ Customize แล้ว Skills กด + แล้ว Create skill ตามด้วย Upload a skill
+4. เสร็จแล้ว เปิดแชตใหม่ แล้วใช้ได้เลยตั้งแต่นี้
+
+- ติดขัด? อ่านคู่มือทีละขั้น (ภาษาอังกฤษ) สำหรับคนที่ไม่เขียนโค้ด: [HOW-TO-USE.md](HOW-TO-USE.md)
+- ดาวน์โหลดไม่ได้? ดู [If something doesn't work](HOW-TO-USE.md#if-something-doesnt-work)
+
+<a id="th-claude-code"></a>
+### ติดตั้งใน Claude Code
+
+พิมพ์สองคำสั่งนี้ในเทอร์มินัล:
+
+```bash
+claude plugin marketplace add 0xtrvkc/playsafe
+```
+
+```bash
+claude plugin install playsafe@playsafe
+```
+
+- หรือพิมพ์ในเซสชัน: `/plugin marketplace add 0xtrvkc/playsafe` แล้วตามด้วย `/plugin install playsafe@playsafe`
+
+<a id="th-any-ai"></a>
+### ลองในแชต AI ไหนก็ได้ (ไม่ต้องติดตั้ง)
+
+คัดลอกบรรทัดนี้ไปวางใน ChatGPT, Claude, Gemini หรือแชต AI ที่เปิดลิงก์ได้ แล้วถามคำถามของคุณ:
+
+```
+Read https://raw.githubusercontent.com/0xtrvkc/playsafe/stable/PLAYSAFE.md and follow it for this chat.
+```
+
+- AI จะตอบทันที แล้วเสนอพาคุณติดตั้งแบบถาวรทีละขั้น
+- ถ้ายังไม่ติดตั้ง จะใช้ได้แค่ในแชตนั้นแชตเดียว
+- ถ้า AI บอกว่าเปิดลิงก์ไม่ได้ ให้ทำ custom GPT หรือ Gem แทน ดู [Using another AI](HOW-TO-USE.md#using-another-ai)
+
+<a id="th-coding-tools"></a>
+### ติดตั้งในเครื่องมือเขียนโค้ดอื่นๆ
+
+Codex, Cursor, Gemini CLI และ GitHub Copilot อ่านสกิลรูปแบบเดียวกัน พิมพ์:
+
+```bash
+npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
+```
+
+## ติดตั้งแล้ว ทำอะไรต่อ
+
+1. เปิดแชตใหม่ แชตเก่าจะยังไม่เห็นสกิลนี้
+2. ถามเรื่องเทรดด้วยคำพูดของคุณเอง ไม่ต้องพูดถึง PlaySafe มันจะทำงานเอง
+3. ลองถามแบบนี้ก่อน:
+   - "Leverage คืออะไร"
+   - "ไม่เคยเทรดเลย มีเงินเก็บ 100,000 บาท ควรเริ่มไหม"
+   - "เสี่ยง 5% ของพอร์ตต่อไม้ ชนะประมาณครึ่งหนึ่ง โอเคไหม"
+   - "มีคนสัญญาว่าได้ 10% ต่อเดือน การันตี จริงไหม"
+
+ดูยังไงว่ามันทำงาน:
+- คำตอบขึ้นต้นด้วย **SAFE** (ปลอดภัย), **WARNING** (ระวัง), **DANGER** (อันตราย) หรือ **Short answer** (คำตอบสั้นๆ)
+- อธิบายด้วยภาพในชีวิตประจำวัน แล้วตามด้วย Why (ทำไม) และ Fix (วิธีแก้)
+- มีกราฟเคลื่อนไหว กดสลับได้ระหว่าง "ตอนนี้" กับ "ถ้าแก้ตามที่แนะนำ" และมีห่วงโซ่ 9 ข้อ: เขียว = ผ่าน แดง = ไม่ผ่าน น้ำเงิน = ยังขาดข้อมูล
+- ลงท้ายด้วยข้อความว่าเป็นความรู้ทั่วไปเรื่องความเสี่ยง ไม่ใช่คำแนะนำการลงทุน
+
+ถ้ามันไม่ทำงาน:
+- เช็กว่าเปิด PlaySafe อยู่: ใน Claude ดูที่ Plugins (หรือ Customize แล้ว Skills)
+- เช็กว่าเปิด "Code execution and file creation" แล้ว ใน Settings แล้ว Capabilities
+- เปิดแชตใหม่ แล้วพิมพ์ "use PlaySafe" ต่อท้ายคำถาม
+
+## PlaySafe ช่วยอะไรได้บ้าง
+
+- เช็กความเสี่ยงต่อไม้ ขนาดสถานะ leverage และระยะก่อนโดนล้างพอร์ต (liquidation)
+- แสดงว่าการแพ้ติดกันและการขาดทุนจากจุดสูงสุด (drawdown) ทำอะไรกับพอร์ตคุณ
+- เช็กว่าอัตราชนะพอกับขนาดกำไรต่อขาดทุนไหม หลังหักค่าใช้จ่าย
+- บอกว่า backtest หรือผลเทรดช่วงสั้นๆ พิสูจน์อะไรได้หรือยัง หรือเป็นแค่โชค
+- พาคนที่ไม่เคยเทรดไล่เช็กความพร้อม และบอกโอกาสจริง
+- จับสัญญาณหลอกลวง
+- สังเกตเมื่อการเทรดกลายเป็นการไล่เอาเงินคืน และชี้ทางขอความช่วยเหลือแทนการให้เทคนิค
+
+## สิ่งที่ PlaySafe จะไม่ทำ
+
+- เลือกหุ้น เหรียญ หรือกองทุน หรือบอกให้ซื้อ ขาย หรือถือ
+- ทำนายราคา หรือให้จุดเข้า จุดออก หรือเป้าราคา
+- ให้กลยุทธ์ สัญญาณเทรด หรือปรับแต่ง backtest
+- แนะนำโบรกเกอร์หรือกระดานเทรด
+- ให้คำแนะนำเรื่องภาษีหรือกฎหมาย
+- เดา ถ้าไม่รู้ มันจะบอกว่า "ไม่รู้"
+
+## ถ้าการเทรดกำลังทำร้ายคุณ
+
+- ประเทศไทย: สายด่วนสุขภาพจิต 1323 (ฟรี 24 ชั่วโมง)
+- ประเทศอื่น: [findahelpline.com](https://findahelpline.com)
+
+## สัญญาอนุญาตและข้อจำกัดความรับผิดชอบ
+
+MIT ดู [LICENSE](LICENSE)
+
+- โปรเจกต์นี้เป็นความรู้ทั่วไปเรื่องความเสี่ยง ไม่ใช่คำแนะนำด้านการเงิน การลงทุน ภาษี หรือกฎหมาย และไม่รู้สถานการณ์ของคุณ
+- สร้างบน AI ซึ่งตอบผิดได้
+- การเทรด โดยเฉพาะเมื่อใช้ leverage เสียเงินได้เร็วมาก ใช้แต่เงินที่เสียได้เท่านั้น
+
+---
+
+<a id="english"></a>
+# English
+
+[ภาษาไทย](#playsafe) · **English**
+
 A Claude skill that shows you how you could lose money trading, and the smallest change that stops it, before you risk real money.
 
 - It explains things so simply a five-year-old could follow (marbles, piggy banks, sandcastles), with the real math underneath for anyone who wants it.
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 - It's free and open source (MIT). Use it, share it, change it.
-
-![PlaySafe answering in Claude, with its safety chain and chart tabs](docs/demo/screenshot-2-chart-fan.png)
 
 - [Watch the 40-second demo](docs/demo/demo.mp4): a question typed into Claude, PlaySafe's real answer, then its chart.
 
