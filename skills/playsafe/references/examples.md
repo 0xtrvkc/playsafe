@@ -20,7 +20,8 @@ Scripts run: `check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wi
 > **Fix**
 > - Bet 1 marble out of 100, not 5. Then a 30% drop happens in fewer than 1 run in 100.
 > - Keep playing the same way for now. Only the bet size needs to change.
-> - Check again after 200 trades to see if you really win 55%.
+> - Check again after 500 trades to see if you really win 55%.
+> - **Still missing:** tell me your fees and spread per trade, so I can check the last link.
 >
 > **The numbers in detail**
 > - Expectancy: E = 0.55 x 1 - 0.45 x 1 = 0.10R per trade. Break-even win rate = 1 / (1 + 1) = 50%.
@@ -29,7 +30,7 @@ Scripts run: `check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wi
 > - Win rate 95% range (Wilson, 44 of 80): 44.1% to 65.4%. The range includes break-even.
 > - Assumes trades are independent, every win is +1R and every loss is -1R, and no costs. Real results vary more.
 >
-> *[fan chart: 5% vs 1% risk]*
+> *[safety chain: 4 pass, 4 not passing, costs missing. Chart tabs for the red links: practice runs (5% vs 1%), losing streak, bet size, luck or skill]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 
@@ -52,13 +53,14 @@ Scripts run: `expectancy --win-rate 0.72 --avg-win 0.4 --cost 0.05`, `check ... 
 > - Let your winners grow to the target you planned. Don't grab them early.
 > - Or stop losing trades sooner, so you give away fewer cookies.
 > - Check the "stay even" win rate again after any change.
+> - **Still missing:** tell me how much you risk per trade, so I can check the wipe-out links.
 >
 > **The numbers in detail**
 > - Payoff b = 0.4. Break-even with costs = (1 + 0.05) / (1 + 0.4) = 75.0%.
 > - Expectancy = 0.72 x 0.4 - 0.28 - 0.05 = -0.042R per trade.
 > - With 150 trades, the 95% range for your win rate is about 64% to 79%, so even the true break-even gap is uncertain.
 >
-> *[breakeven chart]*
+> *[safety chain with chart tabs for the red links: win rate vs payoff, luck or skill]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 

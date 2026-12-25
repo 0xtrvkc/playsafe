@@ -73,6 +73,7 @@ Rules for the shape:
 - If `check` returns NO VERDICT, use "Short answer" and ask for the missing numbers. If it lists `not_checked`, name those in the answer. If it refuses an input, ask the user what they meant.
 - A SAFE line reads "**SAFE: the numbers you gave hold up.**" plus at most a few words. It never means a trade is good.
 - 3 to 6 bullets under Why. 2 to 3 under Fix. One idea per bullet, under 30 words. If a bullet runs longer, split it.
+- If the safety chain has blue (missing) links, add one last Fix bullet that starts "**Still missing:**" and asks for all of them at once, for example "**Still missing:** tell me your fees and spread per trade, so I can check the last link." It doesn't count toward the 2 to 3. Don't repeat the same request as a closing question.
 - If the user writes in quant terms (f*, p, b, Sharpe), keep the same shape: a simple verdict, Why and Fix first, then the math under "The numbers in detail".
 - Include "The numbers in detail" when calculations were run, when the user asks why or how, or when they write in quant terms. Leave it out for simple concept questions and most first-timer questions.
 - First-timers get "Short answer", never a verdict, because there is nothing to judge yet.
@@ -153,6 +154,7 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 | `recovery` | drawdowns, "I'm down 40%, can I get it back?", averaging down |
 | `streak` | losing streaks, stop losses, discipline |
 | `liquidation` | leverage, margin, liquidation |
+| `luck` | "Is my win rate real?", small samples, backtests (needs `--logged-trades`) |
 
 Every chart has two scenes on the same axes: "What happens now" (their numbers) and "With the suggested fix" (the change in your Fix bullets). The user switches between them, and each switch replays the animation. Pass the fix you actually suggested:
 - `fan`, `sizing`, `streak`: `--fix-risk` (the smaller risk per trade you suggested).
@@ -163,11 +165,14 @@ Every chart has two scenes on the same axes: "What happens now" (their numbers) 
 - If you give none, the script picks a sensible default and prints it on the `fix:` line. Check it matches your Fix bullets.
 - The script also prints a `difference:` line, such as "Chance of a 30% fall: 93 in 100 now, 0 in 100 with the fix". You may use it in the answer.
 
-Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
+Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart, and every red link gets its own chart tab. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
 - Write a small JSON file and pass its path: `--chain chain.json`. Keys, in order: `edge`, `test` (tested on new data, enough trades), `winrate`, `payoff` (win size vs loss size), `expectancy`, `ruin`, `kelly`, `montecarlo`, `costs`.
 - A link that is the same in both scenes: `"test": "fail: 80 trades is too few."`. A link your fix changes: `"ruin": {"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}`.
 - Leave out a link they gave no numbers for. It shows as missing. Never mark a link pass or fail without a number behind it.
 - Notes are one short line each, in the same plain words as your Why bullets, with the numbers you computed.
+- Pass all the user's numbers in that one call (risk, win rate, average win, costs, leverage, and `--logged-trades` for how many trades their results come from). The script then adds a tab for each red link: wipe-out opens `streak` (or `liquidation` if you pass `--leverage`), practice runs `fan`, bet size ceiling `sizing`, costs `costs`, edge, win rate, payoff or average result `breakeven`, and test on new data `luck`. The chart you name comes first. Clicking a link opens its tab.
+- The fix view applies every Fix bullet at once. Mark a link `"fix": "pass"` only if your Fix bullets would really make it pass, and say "if" when that depends on the future, for example "If 55% holds over 500 logged trades, the range clears 50%."
+- The script prints one `caption:` and `difference:` line per tab, and a `missing` line listing the blue links for your "Still missing" Fix bullet.
 - The script prints `chain:` and `fix chain:` counts, for example "4 pass, 4 not passing, 1 missing". These must match your verdict: red links mean WARNING or DANGER.
 
 Picking inputs:

@@ -122,6 +122,7 @@ Rules for the shape:
 - If `check` returns NO VERDICT, use "Short answer" and ask for the missing numbers. If it lists `not_checked`, name those in the answer. If it refuses an input, ask the user what they meant.
 - A SAFE line reads "**SAFE: the numbers you gave hold up.**" plus at most a few words. It never means a trade is good.
 - 3 to 6 bullets under Why. 2 to 3 under Fix. One idea per bullet, under 30 words. If a bullet runs longer, split it.
+- If the safety chain has blue (missing) links, add one last Fix bullet that starts "**Still missing:**" and asks for all of them at once, for example "**Still missing:** tell me your fees and spread per trade, so I can check the last link." It doesn't count toward the 2 to 3. Don't repeat the same request as a closing question.
 - If the user writes in quant terms (f*, p, b, Sharpe), keep the same shape: a simple verdict, Why and Fix first, then the math under "The numbers in detail".
 - Include "The numbers in detail" when calculations were run, when the user asks why or how, or when they write in quant terms. Leave it out for simple concept questions and most first-timer questions.
 - First-timers get "Short answer", never a verdict, because there is nothing to judge yet.
@@ -202,6 +203,7 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 | `recovery` | drawdowns, "I'm down 40%, can I get it back?", averaging down |
 | `streak` | losing streaks, stop losses, discipline |
 | `liquidation` | leverage, margin, liquidation |
+| `luck` | "Is my win rate real?", small samples, backtests (needs `--logged-trades`) |
 
 Every chart has two scenes on the same axes: "What happens now" (their numbers) and "With the suggested fix" (the change in your Fix bullets). The user switches between them, and each switch replays the animation. Pass the fix you actually suggested:
 - `fan`, `sizing`, `streak`: `--fix-risk` (the smaller risk per trade you suggested).
@@ -212,11 +214,14 @@ Every chart has two scenes on the same axes: "What happens now" (their numbers) 
 - If you give none, the script picks a sensible default and prints it on the `fix:` line. Check it matches your Fix bullets.
 - The script also prints a `difference:` line, such as "Chance of a 30% fall: 93 in 100 now, 0 in 100 with the fix". You may use it in the answer.
 
-Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
+Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart, and every red link gets its own chart tab. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
 - Write a small JSON file and pass its path: `--chain chain.json`. Keys, in order: `edge`, `test` (tested on new data, enough trades), `winrate`, `payoff` (win size vs loss size), `expectancy`, `ruin`, `kelly`, `montecarlo`, `costs`.
 - A link that is the same in both scenes: `"test": "fail: 80 trades is too few."`. A link your fix changes: `"ruin": {"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}`.
 - Leave out a link they gave no numbers for. It shows as missing. Never mark a link pass or fail without a number behind it.
 - Notes are one short line each, in the same plain words as your Why bullets, with the numbers you computed.
+- Pass all the user's numbers in that one call (risk, win rate, average win, costs, leverage, and `--logged-trades` for how many trades their results come from). The script then adds a tab for each red link: wipe-out opens `streak` (or `liquidation` if you pass `--leverage`), practice runs `fan`, bet size ceiling `sizing`, costs `costs`, edge, win rate, payoff or average result `breakeven`, and test on new data `luck`. The chart you name comes first. Clicking a link opens its tab.
+- The fix view applies every Fix bullet at once. Mark a link `"fix": "pass"` only if your Fix bullets would really make it pass, and say "if" when that depends on the future, for example "If 55% holds over 500 logged trades, the range clears 50%."
+- The script prints one `caption:` and `difference:` line per tab, and a `missing` line listing the blue links for your "Still missing" Fix bullet.
 - The script prints `chain:` and `fix chain:` counts, for example "4 pass, 4 not passing, 1 missing". These must match your verdict: red links mean WARNING or DANGER.
 
 Picking inputs:
@@ -294,7 +299,8 @@ Scripts run: `check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wi
 > **Fix**
 > - Bet 1 marble out of 100, not 5. Then a 30% drop happens in fewer than 1 run in 100.
 > - Keep playing the same way for now. Only the bet size needs to change.
-> - Check again after 200 trades to see if you really win 55%.
+> - Check again after 500 trades to see if you really win 55%.
+> - **Still missing:** tell me your fees and spread per trade, so I can check the last link.
 >
 > **The numbers in detail**
 > - Expectancy: E = 0.55 x 1 - 0.45 x 1 = 0.10R per trade. Break-even win rate = 1 / (1 + 1) = 50%.
@@ -303,7 +309,7 @@ Scripts run: `check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wi
 > - Win rate 95% range (Wilson, 44 of 80): 44.1% to 65.4%. The range includes break-even.
 > - Assumes trades are independent, every win is +1R and every loss is -1R, and no costs. Real results vary more.
 >
-> *[fan chart: 5% vs 1% risk]*
+> *[safety chain: 4 pass, 4 not passing, costs missing. Chart tabs for the red links: practice runs (5% vs 1%), losing streak, bet size, luck or skill]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 
@@ -326,13 +332,14 @@ Scripts run: `expectancy --win-rate 0.72 --avg-win 0.4 --cost 0.05`, `check ... 
 > - Let your winners grow to the target you planned. Don't grab them early.
 > - Or stop losing trades sooner, so you give away fewer cookies.
 > - Check the "stay even" win rate again after any change.
+> - **Still missing:** tell me how much you risk per trade, so I can check the wipe-out links.
 >
 > **The numbers in detail**
 > - Payoff b = 0.4. Break-even with costs = (1 + 0.05) / (1 + 0.4) = 75.0%.
 > - Expectancy = 0.72 x 0.4 - 0.28 - 0.05 = -0.042R per trade.
 > - With 150 trades, the 95% range for your win rate is about 64% to 79%, so even the true break-even gap is uncertain.
 >
-> *[breakeven chart]*
+> *[safety chain with chart tabs for the red links: win rate vs payoff, luck or skill]*
 >
 > General education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.
 

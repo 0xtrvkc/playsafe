@@ -376,7 +376,7 @@ def main():
         "logo": f"<body style='margin:0'>{LOGO}</body>",
         "0-cover": cover(runs["danger"]),
         "1-answer-danger": app_page(RECENT[0], conversation(QUESTIONS["danger"], runs["danger"])),
-        "2-chart-fan": app_page(RECENT[0], conversation(QUESTIONS["danger"], runs["danger"]), panel=("file://" + chart["danger"], runs["danger"]["chart"])),
+        "2-chart-fan": app_page(RECENT[0], conversation(QUESTIONS["danger"], runs["danger"]), panel=("file://" + chart["danger"] + "#t3-tabs", runs["danger"]["chart"])),
         "3-answer-beginner": app_page(RECENT[1], conversation(QUESTIONS["beginner"], runs["beginner"])),
         "4-chart-liquidation": app_page(RECENT[1], conversation(QUESTIONS["beginner"], runs["beginner"]), panel=("file://" + chart["beginner"] + "#fix", runs["beginner"]["chart"])),
         "5-answer-refusal": app_page(RECENT[2], conversation(QUESTIONS["refusal"], runs["refusal"])),

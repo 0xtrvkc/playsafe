@@ -103,6 +103,8 @@ The rules behind every answer:
 
 - Every answer comes with a chart, as a single HTML file with a Replay button. No internet needed to view it.
 - When you describe your own trading, a "safety chain" of nine checks sits above the chart: green passes, red is not passing, blue is missing because you didn't say. Links the fix turns green are marked "Fixed".
+- Every red link gets its own chart tab, such as practice runs, losing streak, bet size or "is it luck?". Tap a link to open its chart.
+- Anything still missing is asked for in one last Fix bullet, so you know exactly what to send next.
 - Each chart has two buttons: "What happens now" and "With the suggested fix". Both use the same axes, each switch replays the animation, and a strip shows the key number before and after.
 - Concept questions get a chart with example numbers, labelled as examples.
 - No chart for refusals, "I don't know" answers, or replies about harm or scams.

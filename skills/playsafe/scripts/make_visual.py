@@ -15,19 +15,25 @@ Charts
   recovery    gain needed to get back to even after each loss
   streak      what a losing streak does at 1%, 2%, 5%, 10% risk
   liquidation how far price can move before each leverage is liquidated
+  luck        is the win rate real or luck? (needs --logged-trades)
 
 Every chart draws two scenes on the same axes: "What happens now" (the
 user's numbers) and "With the suggested fix" (the one change PlaySafe
 suggests, set with the --fix-* options or sensible defaults). Buttons switch
 between them, each switch replays the animation, and a strip shows the key
 number before and after. Open the file with #fix to start on the fix, or
-#auto to switch every few seconds.
+#auto to switch every few seconds. #t3 opens the third tab and #tabs scrolls
+to the tab bar; they combine, for example #fix-t2-tabs.
 
 With --chain, a "safety chain" sits above the chart: nine checks in order
 (edge, test on new data, win rate, win size vs loss size, average result,
 chance of a wipe-out, bet size ceiling, practice runs, costs). Green passes,
 red is not passing, blue is missing because the user did not say. The chain
 switches with the scenes, and links the fix turns green are marked "Fixed".
+Every red link also gets its own chart tab (wipe-out -> streak or liquidation,
+practice runs -> fan, bet size ceiling -> sizing, costs -> costs, edge, win
+rate, payoff or average result -> breakeven, test on new data -> luck), so
+pass all the user's numbers in one call. Clicking a link opens its tab.
 Motion is skipped for people who set
 "reduce motion" on their device.
 """
@@ -422,6 +428,67 @@ def chart_liquidation(a, o, mode):
         "Move that wipes you out", f"-{d_you * 100:.1f}%")
 
 
+def breakeven_rate(a):
+    """Win rate where the average trade is zero: p*W = (1-p)*L + cost."""
+    return (a.avg_loss + a.cost) / (a.avg_win + a.avg_loss)
+
+
+def chart_luck(a, o, mode):
+    """Is the win rate real or luck? The 95% range of the true win rate after N logged trades."""
+    if not a.logged_trades:
+        raise ValueError("luck needs --logged-trades (how many trades the win rate comes from)")
+    be = breakeven_rate(a)
+    def rng(n):
+        w = rc.wilson(round(a.win_rate * n), n)
+        return w["low"], w["high"]
+    lo, hi = rng(a.logged_trades)
+    olo, ohi = rng(o.logged_trades) if o is not None else (lo, hi)
+    x0 = max(0.0, math.floor(min(lo, olo, be) * 10 - 0.5) / 10)
+    x1 = min(1.0, math.ceil(max(hi, ohi, be) * 10 + 0.5) / 10)
+    L, R = 110, 730
+    X = lambda v: L + (v - x0) / (x1 - x0) * (R - L)
+    body = []
+    t = x0
+    while t <= x1 + 1e-9:
+        x = X(t)
+        body.append(f'<line class="grid" x1="{x:.1f}" y1="44" x2="{x:.1f}" y2="330"/>'
+                    f'<text class="tick" x="{x:.1f}" y="352" text-anchor="middle">{t * 100:.0f}%</text>')
+        t += 0.1
+    body.append(f'<text class="lab" x="{(L + R) / 2}" y="388" text-anchor="middle">Your real win rate could be anywhere on the bar (95% range)</text>')
+    xb = X(be)
+    body.append(f'<line x1="{xb:.1f}" y1="38" x2="{xb:.1f}" y2="334" stroke="{RED}" stroke-width="2.5" stroke-dasharray="6 5"/>')
+    body.append(label(xb + 6, 32, f"break-even {be * 100:.0f}%", RED, weight="800"))
+
+    def bar(n, l, h, y, delay):
+        red = max(0.0, min(xb, X(h)) - X(l))
+        s = (f'<rect x="{X(l):.1f}" y="{y - 16}" width="{X(h) - X(l):.1f}" height="32" rx="16" fill="{GREEN}" opacity=".85"/>'
+             + (f'<rect x="{X(l):.1f}" y="{y - 16}" width="{red:.1f}" height="32" rx="16" fill="{RED}"/>' if red > 0 else "")
+             + f'<circle cx="{X(a.win_rate):.1f}" cy="{y}" r="9" fill="{NAVY}" stroke="#fff" stroke-width="3"/>'
+             f'<text class="note" x="{L - 12}" y="{y + 5}" text-anchor="end" font-weight="800">{n} trades</text>'
+             f'<text class="note" x="{X(h) + 10:.1f}" y="{y + 5}" font-weight="800">{l * 100:.0f}% to {h * 100:.0f}%</text>')
+        return fade(s, delay)
+
+    clear = lo > be
+    if mode == "fix" and o is not None:
+        body.append(fade(f'<rect x="{X(olo):.1f}" y="96" width="{X(ohi) - X(olo):.1f}" height="28" rx="14" fill="none" stroke="#B7C6D6" stroke-width="2.5" stroke-dasharray="6 5"/>'
+                         f'<text class="tick" x="{L - 12}" y="114" text-anchor="end">{o.logged_trades} trades</text>'
+                         f'<text class="tick" x="{X(ohi) + 8:.1f}" y="114">{olo * 100:.0f}% to {ohi * 100:.0f}% (now)</text>', 0.2))
+        body.append(bar(a.logged_trades, lo, hi, 200, 0.5))
+        note = ("The whole bar clears break-even: more than luck." if clear else "Still overlaps break-even: more trades alone won't prove it.")
+        body.append(fade(label(X(lo), 250, note, "#1D7A35" if clear else "#B42332", weight="700"), 1.2))
+        cap = (f"If {P0(a.win_rate)} holds over {a.logged_trades} trades, the range shrinks to {lo * 100:.0f}% to {hi * 100:.0f}%"
+               + (", all above break-even." if clear else f", still touching break-even ({be * 100:.0f}%)."))
+        sub = "More trades make the bar shorter. Keep logging every trade, with its costs."
+    else:
+        body.append(bar(a.logged_trades, lo, hi, 160, 0.3))
+        if not clear:
+            body.append(fade(label(X(lo), 210, "Red part: you could really be losing money.", "#B42332", weight="700"), 1.0))
+        cap = (f"After {a.logged_trades} trades, your real win rate could be anywhere from {lo * 100:.0f}% to {hi * 100:.0f}%."
+               + (" Part of that is below break-even." if not clear else " All of it is above break-even."))
+        sub = f"{P0(a.win_rate)} from {a.logged_trades} trades could be skill or luck. The bar shows how sure we can be."
+    return "".join(body), cap, sub, ("Real win rate could be as low as", f"{lo * 100:.0f}%")
+
+
 CHARTS = {
     "fan": (chart_fan, "What could happen to your account"),
     "sizing": (chart_sizing, "How risk per trade changes the odds"),
@@ -430,6 +497,7 @@ CHARTS = {
     "recovery": (chart_recovery, "Why big losses are hard to undo"),
     "streak": (chart_streak, "What a losing streak does"),
     "liquidation": (chart_liquidation, "How far price can move before liquidation"),
+    "luck": (chart_luck, "Is your win rate real or luck?"),
 }
 
 
@@ -475,6 +543,18 @@ def fix_args(a):
         for k in ("commission", "spread", "slippage", "funding"):
             setattr(b, k, getattr(a, k) * s)
         return b, f"costs cut to {s * 100:.0f}% (fewer trades, limit orders, cheaper broker)"
+    if c == "luck":
+        if not a.logged_trades:
+            return None, None
+        n = a.fix_logged_trades
+        if n is None:
+            be = breakeven_rate(a)
+            n = next((k for k in (100, 200, 300, 500, 800, 1000, 2000)
+                      if k > a.logged_trades and rc.wilson(round(a.win_rate * k), k)["low"] > be), 1000)
+        if n <= a.logged_trades:
+            return None, None
+        b.logged_trades = n
+        return b, f"{n} logged trades instead of {a.logged_trades}"
     if c == "recovery":
         if a.loss_pct is None:
             return None, None
@@ -551,6 +631,17 @@ LINKS = [
 STATUS = {"pass": "p", "ok": "p", "fail": "f", "not passing": "f", "missing": "m", "unknown": "m"}
 WORD = {"p": "Pass", "f": "Not passing", "m": "Missing"}
 MISSING_NOTE = "You didn't say. Tell me and I can check it."
+MISSING = {
+    "edge": "Tell me your win rate and your average win and loss to check this.",
+    "test": "Tell me how many trades your results come from to check this.",
+    "winrate": "Tell me how often you win to check this.",
+    "payoff": "Tell me your average win and average loss to check this.",
+    "expectancy": "Tell me your win rate and average win and loss to check this.",
+    "ruin": "Tell me how much you risk per trade, or your leverage, to check this.",
+    "kelly": "Tell me how much you risk per trade to check this.",
+    "montecarlo": "Tell me how much you risk per trade to check this.",
+    "costs": "Tell me your fees and spread per trade to check this.",
+}
 ICON = {"p": '<path d="M8 13l3.5 3.5L17 9"/>', "f": '<path d="M8.5 8.5l8 8M16.5 8.5l-8 8"/>',
         "m": '<path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.1.9-1.1 1.7"/><circle cx="12" cy="17" r=".6"/>'}
 
@@ -587,14 +678,14 @@ def load_chain(spec):
     for k in keys:
         v = raw.get(k)
         if v is None:
-            chain[k] = (("m", MISSING_NOTE), ("m", MISSING_NOTE))
+            chain[k] = (("m", MISSING[k]), ("m", MISSING[k]))
             continue
         if isinstance(v, str):
             st, _, note = v.partition(":")
             now = (_status(st), cap(note.strip()) or WORD[_status(st)])
             chain[k] = (now, now)
             continue
-        now = (_status(v.get("now", "missing")), cap(v.get("note") or MISSING_NOTE))
+        now = (_status(v.get("now", "missing")), cap(v.get("note") or MISSING[k]))
         fix = (_status(v.get("fix", now[0])), cap(v.get("fix_note") or now[1]))
         chain[k] = (now, fix)
     return chain
@@ -680,50 +771,164 @@ ol.chain{list-style:none;margin:10px 0 8px;padding:0}
 @media (prefers-reduced-motion:reduce){.lk,.lk::after,.dot,.dot svg{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important}#chain{transition:none}}
 """
 
+# ---- one chart tab per red link
+TAB_NAME = {"fan": "Practice runs", "streak": "Losing streak", "sizing": "Bet size", "breakeven": "Win rate vs payoff",
+            "costs": "Costs", "recovery": "Getting back", "liquidation": "Liquidation", "luck": "Luck or skill"}
+# the order tabs appear in after the main chart: the worst problems first
+TAB_ORDER = ["montecarlo", "ruin", "kelly", "costs", "expectancy", "edge", "winrate", "payoff", "test"]
+
+
+def link_chart(key, a):
+    if key == "ruin":
+        return "liquidation" if a.leverage and a.leverage > 1 else "streak"
+    return {"montecarlo": "fan", "kelly": "sizing", "test": "luck", "costs": "costs",
+            "edge": "breakeven", "winrate": "breakeven", "payoff": "breakeven", "expectancy": "breakeven"}[key]
+
+
+def build_tabs(a, chain):
+    """[(chart, scenes, fix description)] : the requested chart, then one per red link."""
+    names = [a.chart]
+    skipped = []
+    if chain:
+        for key in TAB_ORDER:
+            if chain[key][0][0] != "f":
+                continue
+            c = link_chart(key, a)
+            if c == "luck" and not a.logged_trades:
+                skipped.append("luck (pass --logged-trades)")
+                continue
+            if c not in names:
+                names.append(c)
+    tabs = []
+    for c in names:
+        t = argparse.Namespace(**vars(a))
+        t.chart = c
+        if c == "streak" and t.loss_rate is None:
+            t.loss_rate = 1 - t.win_rate
+        if c == "liquidation" and not t.leverage:
+            t.leverage = 10
+        b, desc = (None, None) if a.no_fix else fix_args(t)
+        fn = CHARTS[c][0]
+        sc = [fn(t, b, "now")]
+        if b is not None:
+            sc.append(fn(b, t, "fix"))
+        tabs.append((c, sc, desc))
+    return tabs, skipped
+
+
+def tab_links(chain, a):
+    """chart -> [link numbers] for the links that open it."""
+    out = {}
+    if chain:
+        for n, (k, _, _) in enumerate(LINKS, 1):
+            out.setdefault(link_chart(k, a), []).append(n)
+    return out
+
+CSS += """
+.tabs{display:flex;gap:8px;padding:14px 20px 0;flex-wrap:wrap;align-items:flex-end;border-bottom:3px solid #EEF3F9}
+.tabs .lbl{font-weight:900;font-size:13px;color:#52607A;width:100%;margin-bottom:2px}
+.tabs button{font:800 14px inherit;font-family:inherit;border:3px solid #DCE6F2;border-bottom:0;background:#F6F9FD;color:#52607A;border-radius:14px 14px 0 0;padding:9px 14px;cursor:pointer;display:flex;gap:7px;align-items:center;transition:background .2s,transform .12s;margin-bottom:-3px}
+.tabs button b{background:#9AA6B8;color:#fff;border-radius:50%;min-width:21px;height:21px;padding:0 5px;display:grid;place-items:center;font-size:11.5px}
+.tabs button.f{border-color:#F3C9CD;background:#FFF5F6;color:#B42332}.tabs button.f b{background:#E63946}
+.tabs button.p{border-color:#BFE8CA;background:#F3FBF5;color:#1D7A35}.tabs button.p b{background:#2BA84A}
+.tabs button:hover{transform:translateY(-1px)}
+.tabs button[aria-selected=true]{background:#fff;color:#1B2A4A;padding-bottom:12px;border-color:#1F6FEB}
+.tabs button.f[aria-selected=true]{border-color:#E63946}.tabs button.p[aria-selected=true]{border-color:#2BA84A}
+.tabs button:focus-visible{outline:3px solid #1F6FEB;outline-offset:2px}
+.lk.go{cursor:pointer}.lk.go:hover .tx{background:#F2F6FB}
+.lk.go .tag::after{content:" \\2192  chart";font-weight:800}
+.lk.on .tx{outline:3px solid #1F6FEB;outline-offset:1px}
+.ctitle{padding:14px 20px 0;font-weight:900;font-size:16.5px;color:#1B2A4A}
+"""
+
 JS = """
 (function(){
-var scenes=[].slice.call(document.querySelectorAll('template.scene')),stage=document.getElementById('stage'),
- cap=document.getElementById('cap'),sub=document.getElementById('sub'),btns=[].slice.call(document.querySelectorAll('.sw button')),
- vals=[].slice.call(document.querySelectorAll('.diff .v')),chains=[].slice.call(document.querySelectorAll('template.chain')),chain=document.getElementById('chain'),cur=0,timer=null;
-function show(i,instant){cur=i;var t=scenes[i];
- btns.forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false');});
- vals.forEach(function(v){v.classList.toggle('on',v.classList.contains(i?'fix':'now'));});
- function swap(){stage.innerHTML='';stage.appendChild(t.content.cloneNode(true));if(chain&&chains[i]){chain.innerHTML='';chain.appendChild(chains[i].content.cloneNode(true));chain.classList.remove('out');}cap.textContent=t.dataset.cap;sub.textContent=t.dataset.sub;stage.classList.remove('out');}
- if(instant){swap();return;} stage.classList.add('out');if(chain)chain.classList.add('out'); setTimeout(swap,250);}
-btns.forEach(function(b,k){b.addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}b.classList.remove('hint');show(k);});});
-document.getElementById('rp').addEventListener('click',function(){show(cur);});
-var h=location.hash; show(h==='#fix'&&scenes.length>1?1:0,true);
-window.addEventListener('hashchange',function(){if(location.hash==='#fix'&&scenes.length>1)show(1);else if(location.hash==='#now')show(0);});
-if(scenes.length>1){ if(h==='#auto'){timer=setInterval(function(){show(1-cur);},7000);}
- else{setTimeout(function(){if(cur===0&&btns[1])btns[1].classList.add('hint');},5200);} }
+var D=JSON.parse(document.getElementById('data').textContent),T=0,S=0,timer=null,
+ tp=[].slice.call(document.querySelectorAll('template.scene')),ch=[].slice.call(document.querySelectorAll('template.chain')),
+ st=document.getElementById('stage'),cb=document.getElementById('chain'),sw=[].slice.call(document.querySelectorAll('.sw button')),
+ tb=[].slice.call(document.querySelectorAll('.tabs button')),$=function(i){return document.getElementById(i)};
+function q(t,s){var r=null;tp.forEach(function(x){if(+x.dataset.t===t&&+x.dataset.s===s)r=x;});return r||(s?q(t,0):null);}
+function set(i,v){var e=$(i);if(e)e.textContent=v;}
+function show(chain,instant){var t=q(T,S),a=q(T,0),b=q(T,1)||a;
+ sw.forEach(function(x,k){x.setAttribute('aria-pressed',k===S?'true':'false');});
+ [].forEach.call(document.querySelectorAll('.diff .v'),function(v){v.classList.toggle('on',v.classList.contains(S?'fix':'now'));});
+ tb.forEach(function(x,k){x.setAttribute('aria-selected',k===T?'true':'false');var st=D.tabst[k]?D.tabst[k][S]:'';x.className=st||'';});
+ function swap(){st.innerHTML='';st.appendChild(t.content.cloneNode(true));st.classList.remove('out');
+  set('cap',t.dataset.cap);set('sub',t.dataset.sub);if(tb.length){set('ttl',t.dataset.title);}
+  set('fixd',a.dataset.fix||'no change suggested for this chart');set('km',a.dataset.km);set('kv0',a.dataset.kv);set('kv1',b.dataset.kv);
+  var kd=$('kd');if(kd)kd.style.display=a.dataset.km?'':'none';
+  if(chain&&cb&&ch[S]){cb.innerHTML='';cb.appendChild(ch[S].content.cloneNode(true));cb.classList.remove('out');wire();}
+  mark();}
+ if(instant){swap();return;}st.classList.add('out');if(chain&&cb)cb.classList.add('out');setTimeout(swap,250);}
+function mark(){if(!cb)return;[].forEach.call(cb.querySelectorAll('.lk'),function(li,i){li.classList.toggle('on',tb.length>0&&D.lt[i+1]===T);});}
+function wire(){if(!tb.length)return;[].forEach.call(cb.querySelectorAll('.lk'),function(li,i){var k=D.lt[i+1];
+ if(k!==undefined){li.classList.add('go');li.addEventListener('click',function(){T=k;show(false);$('tabs').scrollIntoView({behavior:'smooth',block:'start'});});}});}
+sw.forEach(function(x,k){x.addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;}x.classList.remove('hint');S=k;show(true);});});
+tb.forEach(function(x,k){x.addEventListener('click',function(){T=k;show(false);});});
+$('rp').addEventListener('click',function(){show(true);});
+var h=location.hash,two=sw.length>1,m=h.match(/t(\\d)/);if(/fix/.test(h)&&two)S=1;if(m&&+m[1]>0&&+m[1]<=tb.length)T=+m[1]-1;show(true,true);
+if(/tabs/.test(h)&&tb.length)$('tabs').scrollIntoView({block:'start'});
+window.addEventListener('hashchange',function(){if(location.hash==='#fix'&&two){S=1;show(true);}else if(location.hash==='#now'){S=0;show(true);}});
+if(two){if(h==='#auto'){timer=setInterval(function(){S=1-S;show(true);},7000);}
+ else{setTimeout(function(){if(S===0&&sw[1])sw[1].classList.add('hint');},5200);}}
 })();
 """
 
 
-def render(kind, scenes, title, fix_desc, chain=None):
-    """scenes: list of (body, caption, sub, key) for "now" and, if any, "fix"."""
-    tpls = "".join(f'<template class="scene" data-cap="{esc(c)}" data-sub="{esc(s)}">'
-                   f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></template>'
-                   for b, c, s, k in scenes)
-    sw = diff = ""
-    if len(scenes) > 1:
+def render(tabs, chain=None, links=None):
+    """tabs: [(chart, scenes, fix description)], scenes = [(body, caption, sub, key)] for now and maybe fix."""
+    links = links or {}
+    two = any(len(sc) > 1 for _, sc, _ in tabs)
+    multi = len(tabs) > 1
+    tpls = []
+    for ti, (c, sc, desc) in enumerate(tabs):
+        for si, (b, cap, sub, key) in enumerate(sc):
+            km, kv = key if key else ("", "")
+            tpls.append(f'<template class="scene" data-t="{ti}" data-s="{si}" data-title="{esc(CHARTS[c][1])}" data-cap="{esc(cap)}" '
+                        f'data-sub="{esc(sub)}" data-fix="{esc(desc or "")}" data-km="{esc(km)}" data-kv="{esc(kv)}">'
+                        f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(cap)}">{b}</svg></template>')
+    c0, sc0, desc0 = tabs[0]
+    b, c, s, k = sc0[0]
+    sw = diff = ch = tabbar = ""
+    if two:
         sw = ('<div class="sw" role="group" aria-label="Choose what to show">'
               '<button class="now" type="button" aria-pressed="true">What happens now<small>your numbers as they are</small></button>'
-              f'<button class="fix" type="button" aria-pressed="false">With the suggested fix<small>{esc(fix_desc)}</small></button></div>')
-        k0, k1 = scenes[0][3], scenes[1][3]
-        if k0 and k1:
-            diff = (f'<div class="diff"><span class="m">{esc(k0[0])}</span><span class="v now on">{esc(k0[1])}</span>'
-                    f'<span class="ar">&rarr;</span><span class="v fix">{esc(k1[1])}</span></div>')
-    ch = ""
-    if chain:
-        ctpl = "".join(f'<template class="chain">{chain_html(chain, i)}</template>' for i in range(len(scenes)))
-        ch = f'<div id="chain">{chain_html(chain, 0)}</div>{ctpl}'
-        if len(scenes) > 1:
+              f'<button class="fix" type="button" aria-pressed="false">With the suggested fix<small id="fixd">{esc(desc0 or "")}</small></button></div>')
+        if chain:
             n = len(LINKS)
             diff += (f'<div class="diff"><span class="m">Links in your safety chain that pass</span>'
                      f'<span class="v now on">{chain_counts(chain, 0)["p"]} of {n}</span><span class="ar">&rarr;</span>'
                      f'<span class="v fix">{chain_counts(chain, 1)["p"]} of {n}</span></div>')
-    b, c, s, k = scenes[0]
+        k1 = sc0[1][3] if len(sc0) > 1 else k
+        diff += (f'<div class="diff" id="kd"{"" if k else " style=display:none"}><span class="m" id="km">{esc(k[0]) if k else ""}</span>'
+                 f'<span class="v now on" id="kv0">{esc(k[1]) if k else ""}</span><span class="ar">&rarr;</span>'
+                 f'<span class="v fix" id="kv1">{esc(k1[1]) if k1 else ""}</span></div>')
+    if chain:
+        ctpl = "".join(f'<template class="chain">{chain_html(chain, i)}</template>' for i in range(2 if two else 1))
+        ch = f'<div id="chain">{chain_html(chain, 0)}</div>{ctpl}'
+    # link number -> tab, and each tab's colour in each scene
+    lt, tabst = {}, []
+    for ti, (tc, sc, _) in enumerate(tabs):
+        nums = links.get(tc, [])
+        for n in nums:
+            lt.setdefault(n, ti)
+        st = []
+        for si in range(2):
+            stat = [chain[LINKS[n - 1][0]][min(si, 1)][0] for n in nums] if chain else []
+            st.append("f" if "f" in stat else "p" if stat and all(x == "p" for x in stat) else "")
+        tabst.append(st)
+    if multi:
+        btns = []
+        for ti, (tc, sc, _) in enumerate(tabs):
+            nums = links.get(tc, [])
+            red = [n for n in nums if chain and chain[LINKS[n - 1][0]][0][0] == "f"]
+            dot = f'<b>{red[0] if red else (nums[0] if nums else "&#9733;")}</b>'
+            btns.append(f'<button role="tab" type="button" data-t="{ti}" aria-selected="{str(ti == 0).lower()}">{dot}{esc(TAB_NAME[tc])}</button>')
+        tabbar = ('<div class="tabs" id="tabs" role="tablist"><span class="lbl">One chart for each red link. '
+                  f'Tap a tab, or a link above.</span>{"".join(btns)}</div><div class="ctitle" id="ttl">{esc(CHARTS[c0][1])}</div>')
+    import json
+    data = json.dumps({"lt": {str(k_): v for k_, v in lt.items()}, "tabst": tabst})
+    title = CHARTS[c0][1] if not multi else f"Your safety check: {len(tabs)} charts"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><style>{CSS}</style></head>
@@ -731,10 +936,11 @@ def render(kind, scenes, title, fix_desc, chain=None):
 <div class="hd"><h1>{esc(title)}</h1><button id="rp" type="button">Replay</button></div>
 {sw}{diff}
 {ch}
+{tabbar}
 <div class="cap" id="cap">{esc(c)}</div><div class="sub" id="sub">{esc(s)}</div>
-<div id="stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></div>{tpls}
+<div id="stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{b}</svg></div>{"".join(tpls)}
 <div class="ft">playsafe. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
-</div><script>{JS}</script></body></html>
+</div><script type="application/json" id="data">{data}</script><script>{JS}</script></body></html>
 """
 
 
@@ -759,9 +965,10 @@ def build_parser():
     ap.add_argument("--run", type=int, default=10, help="streak length (streak)")
     ap.add_argument("--loss-rate", type=float, help="share of trades that lose (streak)")
     ap.add_argument("--trades", type=int, default=100)
-    ap.add_argument("--leverage", type=float, default=10)
+    ap.add_argument("--leverage", type=float, default=None, help="leverage (liquidation; default 10)")
     ap.add_argument("--mmr", type=float, default=0.005)
     ap.add_argument("--daily-move", type=float, help="typical daily move, 0.03 = 3%% (liquidation)")
+    ap.add_argument("--logged-trades", type=int, help="how many trades the win rate comes from (luck)")
     g = ap.add_argument_group("suggested fix (the second scene; sensible defaults if left out)")
     g.add_argument("--fix-risk", type=float, help="suggested risk per trade (fan, sizing, streak; default --compare)")
     g.add_argument("--fix-leverage", type=float, help="suggested leverage (liquidation; default 2)")
@@ -771,6 +978,7 @@ def build_parser():
     g.add_argument("--fix-stop", type=float, help="costs: a wider stop, same fees")
     g.add_argument("--fix-cost-scale", type=float, default=0.5, help="costs: share of costs left (default 0.5)")
     g.add_argument("--fix-loss-pct", type=float, help="recovery (default: half the loss)")
+    g.add_argument("--fix-logged-trades", type=int, help="luck (default: the fewest trades that would clear break-even)")
     g.add_argument("--no-fix", action="store_true", help="draw only the current numbers")
     ap.add_argument("--chain", help="safety chain above the chart: inline JSON or a JSON file. Keys: "
                     + ", ".join(k for k, _, _ in LINKS) + '. Values: "fail: note" or '
@@ -780,30 +988,37 @@ def build_parser():
 
 def main(argv=None):
     a = build_parser().parse_args(argv)
-    fn, title = CHARTS[a.chart]
+    if a.chart == "liquidation" and not a.leverage:
+        a.leverage = 10
     try:
-        b, desc = (None, None) if a.no_fix else fix_args(a)
-        scenes = [fn(a, b, "now")]
-        if b is not None:
-            scenes.append(fn(b, a, "fix"))
         chain = load_chain(a.chain)
+        tabs, skipped = build_tabs(a, chain)
     except (ValueError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     out = a.out or f"{a.chart}.html"
     with open(out, "w", encoding="utf-8") as fh:
-        fh.write(render(a.chart, scenes, title, desc, chain))
+        fh.write(render(tabs, chain, tab_links(chain, a)))
     print(out)
-    print(f"caption: {scenes[0][1]}")
-    if len(scenes) > 1:
-        print(f"fix: {desc}")
-        print(f"fix caption: {scenes[1][1]}")
-        if scenes[0][3] and scenes[1][3]:
-            print(f"difference: {scenes[0][3][0]}: {scenes[0][3][1]} now, {scenes[1][3][1]} with the fix")
+    for i, (c, sc, desc) in enumerate(tabs):
+        pre = "" if i == 0 else f"tab {i + 1} ({c}) "
+        if i:
+            print(f"tab {i + 1}: {c}, {TAB_NAME[c]}")
+        print(f"{pre}caption: {sc[0][1]}")
+        if len(sc) > 1:
+            print(f"{pre}fix: {desc}")
+            print(f"{pre}fix caption: {sc[1][1]}")
+            if sc[0][3] and sc[1][3]:
+                print(f"{pre}difference: {sc[0][3][0]}: {sc[0][3][1]} now, {sc[1][3][1]} with the fix")
+    for s_ in skipped:
+        print(f"skipped tab: {s_}")
     if chain:
-        for i, name in enumerate(["chain", "fix chain"][:len(scenes)]):
+        for i, name in enumerate(["chain", "fix chain"][:2 if any(len(sc) > 1 for _, sc, _ in tabs) else 1]):
             c = chain_counts(chain, i)
             print(f"{name}: {c['p']} pass, {c['f']} not passing, {c['m']} missing")
+        miss = [LINKS[n][1] for n in range(len(LINKS)) if chain[LINKS[n][0]][0][0] == "m"]
+        if miss:
+            print("missing (put in the last Fix bullet): " + ", ".join(miss))
     return 0
 
 

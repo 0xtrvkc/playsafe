@@ -15,6 +15,7 @@ CASES = {
     "recovery": ["--loss-pct", "0.4"],
     "streak": ["--risk-pct", "0.03", "--run", "8", "--loss-rate", "0.5"],
     "liquidation": ["--leverage", "25", "--daily-move", "0.03"],
+    "luck": ["--win-rate", "0.55", "--logged-trades", "80"],
 }
 
 
@@ -78,6 +79,41 @@ class Visuals(unittest.TestCase):
             p = subprocess.run([sys.executable, SCRIPT, "fan", "--chain", spec, "--out", os.devnull], capture_output=True, text=True)
             self.assertEqual(p.returncode, 2, spec)
             self.assertIn("error:", p.stderr)
+
+
+    def test_red_links_get_their_own_tabs(self):
+        import json
+        spec = json.dumps({"test": "fail: 80 trades is too few.", "ruin": "fail: 10 losses take 40%.",
+                           "kelly": "fail: Too big.", "montecarlo": "fail: 93 in 100 fall 30%.", "edge": "pass: ok"})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "t.html")
+            p = subprocess.run([sys.executable, SCRIPT, "fan", "--risk-pct", "0.05", "--win-rate", "0.55", "--avg-win", "1",
+                                "--logged-trades", "80", "--chain", spec, "--out", out], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            with open(out, encoding="utf-8") as fh:
+                html = fh.read()
+            # fan first (asked for), then streak, sizing and luck for the red links
+            self.assertEqual(html.count('role="tab"'), 4)
+            for name in ("Practice runs", "Losing streak", "Bet size", "Luck or skill"):
+                self.assertIn(name, html)
+            self.assertEqual(html.count('<template class="scene"'), 8)
+            self.assertIn("tab 4: luck", p.stdout)
+            self.assertIn("missing (put in the last Fix bullet): Win rate", p.stdout)
+
+    def test_leverage_turns_wipe_out_into_liquidation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "l.html")
+            p = subprocess.run([sys.executable, SCRIPT, "fan", "--leverage", "20", "--chain", '{"ruin": "fail: 20x"}', "--out", out],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn("tab 2: liquidation", p.stdout)
+
+    def test_single_chart_has_no_tabs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, "s.html")
+            subprocess.run([sys.executable, SCRIPT, "recovery", "--loss-pct", "0.4", "--out", out], check=True, capture_output=True)
+            with open(out, encoding="utf-8") as fh:
+                self.assertNotIn('role="tab"', fh.read())
 
 
 if __name__ == "__main__":
