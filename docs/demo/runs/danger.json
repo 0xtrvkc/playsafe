@@ -4,28 +4,21 @@
    "name": "Skill",
    "input": {
     "skill": "playsafe:playsafe",
-    "args": "Risk 5% per trade, 55% win rate, 1:1 reward to risk, 80 trades done. Is that ok?"
+    "args": "Risk 5% per trade, ~55% win rate, 1:1 reward to risk, 80 trades done. Is that ok?"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md references/verdict-rules.md | head -c 24000; S=scripts/risk_calc.py\npython3 $S check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44\npython3 $S wilson --wins 44 --trades 80 --breakeven 0.5\npython3 $S kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05\npython3 $S streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05\nfor r in 0.05 0.01; do python3 $S montecarlo --risk-pct $r --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 $S montecarlo --risk-pct $r --win-rate 0.5 --avg-win 1 --dd-limit 0.3; done\npython3 scripts/make_visual.py fan --help",
-    "description": "Read examples and run the risk calculations"
+    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md references/verdict-rules.md; S=scripts/risk_calc.py\npython3 $S check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44\npython3 $S expectancy --win-rate 0.55 --avg-win 1 --avg-loss 1\npython3 $S kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05\npython3 $S wilson --wins 44 --trades 80 --breakeven 0.5\nfor r in 0.05 0.01; do python3 $S montecarlo --risk-pct $r --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 $S streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct $r; done\npython3 $S wilson --wins 275 --trades 500 --breakeven 0.5",
+    "description": "Load skill references and run the risk calculators"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/risk_calc.py check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44; python3 scripts/risk_calc.py wilson --wins 44 --trades 80 --breakeven 0.5; python3 scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05; python3 scripts/risk_calc.py streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05",
-    "description": "Run verdict, sample, Kelly and streak checks"
-   }
-  },
-  {
-   "name": "Bash",
-   "input": {
-    "command": "cd /home/user/playsafe/skills/playsafe && python3 scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.50 --avg-win 1 --dd-limit 0.3; python3 scripts/make_visual.py fan --help",
-    "description": "Simulate current and smaller risk, show chart options"
+    "command": "cd /home/user/playsafe/skills/playsafe; cat references/style.md; python3 scripts/make_visual.py fan --help",
+    "description": "Read style rules and chart options"
    }
   },
   {
@@ -43,32 +36,105 @@
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py wilson --wins 44 --trades 80 --breakeven 0.5; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 250 --run 8 --risk-pct 0.05",
-    "description": "Run verdict, sample, Kelly and streak checks"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44",
+    "description": "Run the verdict check"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3; python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py wilson --wins 275 --trades 500 --breakeven 0.5; python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --help",
-    "description": "Simulate current and smaller risk, show chart options"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.55 --payoff 1 --fraction-used 0.05",
+    "description": "Compute the bet size ceiling"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py wilson --wins 44 --trades 80 --breakeven 0.5",
+    "description": "Compute the plausible win rate range"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
+    "description": "Simulate accounts at 5% risk"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py montecarlo --risk-pct 0.01 --win-rate 0.55 --avg-win 1 --dd-limit 0.3",
+    "description": "Simulate accounts at 1% risk"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 200 --run 8 --risk-pct 0.05",
+    "description": "Compute losing streak odds and cost"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py --help",
+    "description": "Show chart options"
    }
   },
   {
    "name": "Write",
    "input": {
-    "file_path": "/tmp/tmpnt2lacdl/chain.json",
-    "content": "{\n  \"edge\": \"pass: On your numbers, you make a little on average, before costs.\",\n  \"test\": {\"now\": \"fail\", \"note\": \"80 trades is too few. Your true win rate could be 44% to 65%.\", \"fix\": \"fail\", \"fix_note\": \"Still unproven today. If 55% holds over 500 logged trades, the range clears 50%.\"},\n  \"winrate\": \"pass: 55% is above the 50% you need, if it is real.\",\n  \"payoff\": \"pass: Wins and losses are the same size, so you need to win over 50%.\",\n  \"expectancy\": \"pass: Plus 0.10 of the amount risked per trade, before costs.\",\n  \"ruin\": {\"now\": \"fail\", \"note\": \"8 losses in a row takes about 34% of the account.\", \"fix\": \"pass\", \"fix_note\": \"8 losses in a row takes about 8% of the account.\"},\n  \"kelly\": \"pass: 5% is half the 10% ceiling, but only if 55% is real.\",\n  \"montecarlo\": {\"now\": \"fail\", \"note\": \"94 in 100 runs fell 30% or more from their high.\", \"fix\": \"pass\", \"fix_note\": \"Fewer than 1 in 100 runs fell 30% or more, if 55% is real.\"}\n}\n"
+    "file_path": "/tmp/tmp144ljroc/chain.json",
+    "content": "{\n  \"edge\": \"pass: small plus, if your 55% is real.\",\n  \"test\": {\"now\": \"fail\", \"note\": \"80 trades is too few. True win rate could be 44% to 65%.\", \"fix\": \"pass\", \"fix_note\": \"If 55% holds over 500 logged trades, the range clears 50%.\"},\n  \"winrate\": \"pass: 55% is above the 50% you need, before costs.\",\n  \"payoff\": \"pass: wins and losses are equal, so you need 50% to break even.\",\n  \"expectancy\": \"pass: +0.10R per trade before costs.\",\n  \"ruin\": {\"now\": \"fail\", \"note\": \"8 losses in a row takes about 34% of the account.\", \"fix\": \"pass\", \"fix_note\": \"At 1% risk, 8 losses in a row takes about 8%.\"},\n  \"kelly\": {\"now\": \"fail\", \"note\": \"If your true win rate is 52%, the ceiling is 4% and you are over it.\", \"fix\": \"pass\", \"fix_note\": \"1% is under the ceiling at 52% or 55%.\"},\n  \"montecarlo\": {\"now\": \"fail\", \"note\": \"94 in 100 runs fell 30% or more.\", \"fix\": \"pass\", \"fix_note\": \"Fewer than 1 in 100 runs fell 30% or more.\"}\n}\n"
    }
   },
   {
    "name": "Bash",
    "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.55 --avg-win 1 --loss-rate 0.45 --run 8 --trades 250 --logged-trades 80 --fix-logged-trades 500 --dd-limit 0.3 --chain /tmp/tmpnt2lacdl/chain.json --out /tmp/tmpnt2lacdl/risk-chart.html",
-    "description": "Build the risk chart"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py wilson --wins 275 --trades 500 --breakeven 0.5",
+    "description": "Compute win rate range after 500 trades"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py streak --loss-rate 0.45 --trades 250 --run 8 --risk-pct 0.01",
+    "description": "Compute streak odds over 250 trades at 1% risk"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py kelly --win-rate 0.52 --payoff 1 --fraction-used 0.05",
+    "description": "Compute bet size ceiling at a 52% win rate"
+   }
+  },
+  {
+   "name": "Read",
+   "input": {
+    "file_path": "/home/user/playsafe/skills/playsafe/references/style.md"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.55 --avg-win 1 --logged-trades 80 --fix-logged-trades 500 --run 8 --loss-rate 0.45 --trades 250 --chain /tmp/tmp144ljroc/chain.json --out /tmp/tmp144ljroc/risk-check.html",
+    "description": "Create the interactive risk chart"
+   }
+  },
+  {
+   "name": "SendUserFile",
+   "input": {
+    "files": [
+     "/tmp/tmp144ljroc/risk-check.html"
+    ],
+    "caption": "Your 5% risk per trade vs 1%, with a tab for each check that didn't pass",
+    "status": "normal",
+    "display": "render"
    }
   }
  ],
- "answer": "I've run your numbers through a risk calculator and built a chart. Here's the result.\n\n**DANGER: 5% per trade is too much for an edge this small and unproven.**\n\n**Why**\n- Lose 8 in a row and about 34% of your account is gone: $3,400 on a $10,000 account.\n- A streak like that isn't rare. Over 250 trades, it happens about 1 time in 5.\n- I simulated 250 trades 5,000 times. In 94 out of 100 runs, the account fell at least 30% from its high at some point.\n- 80 trades can't separate skill from luck. Your true win rate could be anywhere from 44% to 65%, and below 50% you lose money.\n- If 55% is real, you do make money on average before fees. The bet size is the main problem.\n\n**Fix**\n- Cut your risk to 1% per trade. The same 8 losses then cost about 8%, but gains grow more slowly too.\n- Log 500 trades before trusting the 55%. If it holds, the likely range becomes 51% to 59%, just above break-even.\n- **Still missing:** tell me your fees and spread per trade, so I can check whether they eat your edge.\n\n**The numbers in detail**\n- Average result: 0.55 x 1 - 0.45 x 1 = +0.10R per trade before costs, where R is the amount risked. Costs of 0.10R would erase it.\n- Win rate range: 95% Wilson interval, assuming 44 wins in 80 trades.\n- Kelly, the bet size that maximises long-run growth if your edge is known exactly: 10%. You're at half of that, a ceiling and not a target.\n- Chance of a 30% fall: 94% at 5% risk, about 0.1% at 1%.\n- Middle result after 250 trades: +143% at 5% risk, +26% at 1%. Both rely on 55% being real.\n- The simulation assumes independent trades, equal wins and losses, and no costs. Real results vary more.\n\nOpen `/tmp/tmpnt2lacdl/risk-chart.html` to switch between 5% and 1% risk. It also has tabs for losing streaks and luck versus skill.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
- "chart": "risk-chart.html"
+ "answer": "**DANGER: 5% per trade is too much for an edge this small and this unproven.**\n\n**Why**\n- Winning 55 trades out of 100 with equal wins and losses makes a small profit before fees, if 55% is your real win rate.\n- 80 trades can't confirm that. Your real rate could be anywhere from 44% to 65%, and below 50% you lose money.\n- Lose 8 in a row and about a third of the account is gone: roughly $3,400 of every $10,000.\n- A streak like that isn't rare. It shows up in about 20 of 100 stretches of 250 trades.\n- I simulated your numbers 5,000 times. In 94 of 100 runs, the account fell 30% or more from its high at some point.\n\n**Fix**\n- Lower your risk to 1% per trade. The same 8 losses then cost about 8%, but if your edge is real, growth is slower too.\n- Log 500 trades before you trust the 55%. If it holds that long, the likely range is 51% to 59%, all above break-even.\n- **Still missing:** tell me your fees and spread per trade, so I can check the last link.\n\n**The numbers in detail**\n- Expectancy: 0.55 x 1 - 0.45 x 1 = +0.10R per trade before costs, where R is the amount you risk. Break-even win rate is 50%.\n- Kelly, the bet size above which extra risk slows growth: 10% at a 55% win rate, but only 4% at 52%. It's a ceiling, not a target.\n- Monte Carlo, 250 trades per run: a 30% drawdown hit 93.7% of runs at 5% risk and 0.1% at 1%.\n- The middle result was +143% at 5% risk and +26% at 1%. Both assume the 55% is real and trading is free.\n- Win rate range is 95% Wilson, using 44 wins of 80. The simulation treats trades as independent, so clustered losses would be worse.\n\nThe chart is in `risk-check.html`: switch between \"What happens now\" and \"With the suggested fix\". At 5% risk, 94 in 100 runs fall 30% or more within 250 trades.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
+ "chart": "risk-check.html"
 }

@@ -429,7 +429,10 @@ def chart_liquidation(a, o, mode):
     if a.daily_move:
         y = f.Y(-a.daily_move)
         body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{AMBER}" stroke-dasharray="6 4" stroke-width="1.8"/>')
-        body.append(label(f.pl + 6, y - 6, f"a normal day: -{a.daily_move * 100:.1f}%", AMBER, cls="tick", weight="700"))
+        # key in the bottom-right corner, clear of the bars and their labels
+        ky = f.pb - 28
+        body.append(f'<line x1="{f.pr - 214}" x2="{f.pr - 186}" y1="{ky - 4}" y2="{ky - 4}" stroke="{AMBER}" stroke-dasharray="6 4" stroke-width="1.8"/>')
+        body.append(label(f.pr - 180, ky, f"a normal day: -{a.daily_move * 100:.1f}%", AMBER, cls="tick", weight="700"))
     d_you = rc.liquidation(a.leverage, a.mmr, "long")["move_to_liquidation"]
     cap = f"At {a.leverage:g}x, a {d_you * 100:.1f}% move against you wipes out the position." + (
         f" That is {d_you / a.daily_move:.1f} normal days." if a.daily_move else "")

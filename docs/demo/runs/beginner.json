@@ -10,22 +10,8 @@
   {
    "name": "Bash",
    "input": {
-    "command": "cd /home/user/playsafe/skills/playsafe; grep -n -i -A8 \"leverage\" references/examples.md | head -90; python3 scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmpg3rtbdwj/leverage.html",
-    "description": "Read examples, calculate liquidation and build the chart"
-   }
-  },
-  {
-   "name": "Bash",
-   "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmpg3rtbdwj/leverage.html",
-    "description": "Build the example leverage chart"
-   }
-  },
-  {
-   "name": "Bash",
-   "input": {
-    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100",
-    "description": "Calculate the 10x liquidation distance"
+    "command": "cd /home/user/playsafe/skills/playsafe; cat references/examples.md | head -120; grep -i -A3 leverage references/glossary.md references/beginners.md; python3 scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100; python3 scripts/risk_calc.py liquidation --leverage 2 --mmr 0.005 --entry 100; python3 scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmp6034pcpv/leverage-10x.html",
+    "description": "Read skill examples, compute leverage numbers, build chart"
    }
   },
   {
@@ -35,17 +21,20 @@
    }
   },
   {
-   "name": "SendUserFile",
+   "name": "Bash",
    "input": {
-    "files": [
-     "/tmp/tmpg3rtbdwj/leverage.html"
-    ],
-    "caption": "At 10x, a 9.5% move against you wipes out the position. At 2x, it takes 49.7%.",
-    "display": "render",
-    "status": "normal"
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/risk_calc.py liquidation --leverage 10 --mmr 0.005 --entry 100",
+    "description": "Calculate the liquidation distance at 10x"
+   }
+  },
+  {
+   "name": "Bash",
+   "input": {
+    "command": "python3 /home/user/playsafe/skills/playsafe/scripts/make_visual.py liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03 --out /tmp/tmp6034pcpv/leverage-10x.html",
+    "description": "Create the leverage chart"
    }
   }
  ],
- "answer": "**Short answer:** 10x leverage means you control a trade 10 times bigger than the money you put in, so gains and losses are both 10 times bigger.\n\n**Why**\n- You put in $100 and trade as if you had $1,000. The other $900 is effectively borrowed.\n- If the price rises 1%, you make about $10, which is 10% of your $100.\n- If the price falls 1%, you lose about $10 instead of $1.\n- If it falls about 9.5%, your $100 is nearly gone. The exchange closes the trade for you, which is called liquidation.\n- Once that happens, you're out. If the price bounces back an hour later, you don't get the money back.\n\n**Fix**\n- Learn with no leverage first. A 10% fall then costs you $10 of your $100, and you can still wait for a recovery.\n- Look at the full trade size ($1,000), not only what you put in ($100). Fees are usually charged on the full size too.\n- Before any leveraged trade, check whether you can lose more than you put in. That depends on the product and your account settings.\n\nThe chart, `leverage.html`, compares 10x with 2x, where it takes a fall of about 50% to wipe you out. These are example numbers, not yours, and they leave out fees, which bring the wipe-out point closer.\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
- "chart": "leverage.html"
+ "answer": "**Short answer:** 10x leverage means trading with 10 times the money you put in, so gains and losses are both 10 times bigger.\n\n**Why**\n- You put in $100 and control a $1,000 position. Your $100 is called margin, the deposit that covers your losses.\n- If the price rises 1%, you make $10, which is 10% of your $100.\n- If the price falls 1%, you lose $10, also 10% of your $100.\n- A fall of about 9.5% typically triggers liquidation: the exchange closes your trade because your deposit is nearly used up.\n- Without leverage, that same 9.5% fall would cost you $9.50, and you could still wait for a recovery.\n- Fees are usually charged on the full $1,000, not your $100, so they bite harder too.\n\n**Fix**\n- Learn without leverage first. You can still lose money, but a normal dip won't force you out.\n- Decide how many dollars you can afford to lose before choosing any leverage. Lower leverage only helps if you don't put in more money to make up for it.\n\nI made a chart comparing 10x with 2x: open `leverage-10x.html` in your working folder. Example numbers, not yours: a market that moves 3% on a normal day.\n\n*At 10x, a 9.5% move against you wipes out the position. At 2x, it takes a 49.7% move.*\n\nGeneral education about risk, not financial advice. I'm an AI and can be wrong, so check the numbers before relying on them.",
+ "chart": "leverage-10x.html"
 }
