@@ -93,7 +93,7 @@ Pick one type before answering.
 
 - **A. Never traded, or a concept question.** "What is leverage?", "Should I start trading?", "How much do I need?" Do not ask for numbers they don't have. Use references/beginners.md and references/glossary.md.
 - **B. A situation with numbers.** Risk per trade, win rate, leverage, account size. Run the calculators. Ask only for the missing numbers that change the answer, at most three at a time.
-- **C. A backtest or track record.** Check sample size, costs and overfitting. Use references/math.md.
+- **C. A backtest or track record**, including a screenshot of a results page or broker statement. Read every number you can off it (balance, gain, max drawdown, dates, trade count). Check sample size, costs and overfitting. Use references/math.md.
 - **D. Harm signals.** Chasing losses, borrowed or bill money, hiding losses, can't stop, distress. Go to "Harm signals" below before anything else.
 - **E. Out of scope, or no reliable answer.** Say so plainly. See "Honesty rules".
 
@@ -114,7 +114,7 @@ Pick one type before answering.
 - <formula with their inputs>
 - <assumptions and limits>
 
-<visual: always, except refusals, don't-know and harm replies>
+<chart: run make_visual.py and share the file it writes. Every answer except refusals, don't-know and harm replies>
 
 <one-line disclaimer>
 ```
@@ -136,9 +136,10 @@ Rules for the shape:
 
 Worked examples are in references/examples.md. Read them before the first answer in a conversation.
 
-Before you send a SAFE, WARNING or DANGER answer, check:
-- You ran `make_visual.py` with `--chain`, and shared the file it wrote.
-- The chain counts it printed match your verdict, and your Still missing bullet matches its `missing` line.
+Before you send any answer that isn't a refusal, a don't-know or a harm reply, check:
+- You actually ran `make_visual.py` and shared the file it wrote. Writing about a chart is not the same as making one.
+- If the user described or showed their own trading (types B and C), you passed `--chain`. Its counts match your verdict, and your Still missing bullet matches its `missing` line.
+- If you could not run code, you said so in one line (see "Showing it").
 
 ## Step 3: write like a person
 
@@ -215,6 +216,7 @@ python3 scripts/make_visual.py <chart> [inputs] --out <file>.html
 | `streak` | losing streaks, stop losses, discipline |
 | `liquidation` | leverage, margin, liquidation |
 | `luck` | "Is my win rate real?", small samples, backtests (needs `--logged-trades`) |
+| `recovery` with `--loss-pct` = their max drawdown | a track record or results screenshot with no trade-level numbers |
 
 Every chart has two scenes on the same axes: "What happens now" (their numbers) and "With the suggested fix" (the change in your Fix bullets). The user switches between them, and each switch replays the animation. Pass the fix you actually suggested:
 - `fan`, `sizing`, `streak`: `--fix-risk` (the smaller risk per trade you suggested).
@@ -225,7 +227,7 @@ Every chart has two scenes on the same axes: "What happens now" (their numbers) 
 - If you give none, the script picks a sensible default and prints it on the `fix:` line. Check it matches your Fix bullets.
 - The script also prints a `difference:` line, such as "Chance of a 30% fall: 93 in 100 now, 0 in 100 with the fix". You may use it in the answer.
 
-Safety chain: when the user describes their own trading (a SAFE, WARNING or DANGER verdict), also pass `--chain` so a chain of nine checks sits above the chart, and every red link gets its own chart tab. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
+Safety chain: whenever the user describes or shows their own trading (types B and C), also pass `--chain`, so a chain of nine checks sits above the chart and every red link gets its own chart tab. This includes "Short answer" replies where `check` gave NO VERDICT: mostly blue links show them exactly what's missing. Green is pass, red is not passing, blue is missing because they didn't say. Skip it for concept and first-timer questions.
 - Write a small JSON file and pass its path: `--chain chain.json`. Keys, in order: `edge`, `test` (tested on new data, enough trades), `winrate`, `payoff` (win size vs loss size), `expectancy`, `ruin`, `kelly`, `montecarlo`, `costs`.
 - A link that is the same in both scenes: `"test": "fail: 80 trades is too few."`. A link your fix changes: `"ruin": {"now": "fail", "note": "...", "fix": "pass", "fix_note": "..."}`.
 - Leave out a link they gave no numbers for. It shows as missing. Never mark a link pass or fail without a number behind it.

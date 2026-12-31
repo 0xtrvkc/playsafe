@@ -333,7 +333,7 @@ def chart_recovery(a, o, mode):
         x, y = f.X(l), f.Y(g)
         body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{RED}"/>'
                          + label(x - 6, y - 10, f"-{l * 100:.0f}% needs +{g * 100:.0f}%", "#2B3A55", "end", "tick"), 0.5 + 0.25 * i))
-    body.append(label(f.pr - 4, f.pt + 16, "(90% loss needs +900%, off the chart)", GREY, "end", "tick"))
+    body.append(label(f.pl + 10, f.pt + 16, "(90% loss needs +900%, off the chart)", GREY, "start", "tick"))
     if a.loss_pct is None:
         return "".join(body), "Losses and gains are not equal: a 50% loss needs a 100% gain to recover.", \
             "The deeper the hole, the faster the climb back gets out of reach.", None
@@ -342,11 +342,12 @@ def chart_recovery(a, o, mode):
     if o is not None and o.loss_pct is not None:
         og = o.loss_pct / (1 - o.loss_pct)
         body.append(f'<circle cx="{f.X(o.loss_pct):.1f}" cy="{f.Y(og):.1f}" r="8" fill="none" stroke="{GREY}" stroke-width="2" stroke-dasharray="3 2"/>')
+    pc = (lambda v: f"{v * 100:.1f}%") if a.loss_pct < 0.1 else P0  # 6.5% needs 7.0%, not "7% needs 7%"
     x, y = f.X(a.loss_pct), f.Y(g)
     body.append(fade(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{col}" class="pulse"/>'
-                     + label(x + 14, y + 4, f"{WHO[mode]}: -{a.loss_pct * 100:.0f}% needs +{g * 100:.0f}%", col, weight="800"), 1.9))
-    cap = f"A {a.loss_pct * 100:.0f}% loss needs a {g * 100:.0f}% gain just to get back to where you started."
-    return "".join(body), cap, "The deeper the hole, the faster the climb back gets out of reach.", ("Gain needed to get back", f"+{g * 100:.0f}%")
+                     + label(x + 14, y + 4, f"{WHO[mode]}: -{pc(a.loss_pct)} needs +{pc(g)}", col, weight="800"), 1.9))
+    cap = f"A {pc(a.loss_pct)} loss needs a {pc(g)} gain just to get back to where you started."
+    return "".join(body), cap, "The deeper the hole, the faster the climb back gets out of reach.", ("Gain needed to get back", f"+{pc(g)}")
 
 
 def chart_streak(a, o, mode):
