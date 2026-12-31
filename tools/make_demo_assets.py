@@ -27,7 +27,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "demo")
 RUNS = os.path.join(OUT, "runs")
-BLUE, RED, YEL, GRN, INK = "#1F6FEB", "#E63946", "#FFC300", "#2BA84A", "#1B2A4A"
+BLUE, RED, YEL, GRN, INK = "#0B63CE", "#D12F2F", "#B7791F", "#1A7F4B", "#0F1419"
 
 QUESTIONS = {
     "danger": "I risk 5% of my account per trade. I win about 55% of the time and my wins and losses are the same size. I've done 80 trades. Is that ok?",
@@ -37,33 +37,18 @@ QUESTIONS = {
 
 # Cover slide, readable at small sizes.
 LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
-<g clip-path="url(#r)">
-<rect width="512" height="512" fill="#4FB3FF"/>
-<g fill="{YEL}"><circle cx="392" cy="122" r="54"/>
-<g stroke="{YEL}" stroke-width="14" stroke-linecap="round">
-<line x1="392" y1="34" x2="392" y2="50"/><line x1="392" y1="194" x2="392" y2="210"/>
-<line x1="304" y1="122" x2="320" y2="122"/><line x1="464" y1="122" x2="480" y2="122"/>
-<line x1="330" y1="60" x2="341" y2="71"/><line x1="443" y1="173" x2="454" y2="184"/>
-<line x1="454" y1="60" x2="443" y2="71"/></g></g>
-<g fill="#FFFFFF"><circle cx="110" cy="118" r="30"/><circle cx="146" cy="104" r="38"/><circle cx="186" cy="120" r="28"/><rect x="96" y="118" width="104" height="30" rx="15"/></g>
-<path d="M0 410 Q256 360 512 410 V512 H0 Z" fill="{GRN}"/>
-<g stroke="{BLUE}" stroke-width="18" stroke-linecap="round">
-<line x1="120" y1="420" x2="120" y2="196"/><line x1="196" y1="420" x2="196" y2="196"/></g>
-<g stroke="{BLUE}" stroke-width="12" stroke-linecap="round">
-<line x1="120" y1="252" x2="196" y2="252"/><line x1="120" y1="304" x2="196" y2="304"/><line x1="120" y1="356" x2="196" y2="356"/></g>
-<rect x="104" y="184" width="108" height="22" rx="11" fill="{YEL}"/>
-<path d="M196 196 C268 196 278 300 336 352 C372 384 410 392 452 392 L452 424 C400 424 352 414 310 378 C256 330 250 228 196 228 Z" fill="{RED}"/>
-<line x1="158" y1="184" x2="158" y2="122" stroke="{INK}" stroke-width="7" stroke-linecap="round"/>
-<path d="M161 124 L210 140 L161 156 Z" fill="{YEL}"/>
-</g></svg>"""
+<rect width="512" height="512" rx="112" fill="#0F1419"/>
+<g stroke="#232A33" stroke-width="4"><line x1="72" y1="148" x2="440" y2="148"/><line x1="72" y1="236" x2="440" y2="236"/><line x1="72" y1="324" x2="440" y2="324"/></g>
+<line x1="72" y1="392" x2="440" y2="392" stroke="#F2555A" stroke-width="10" stroke-dasharray="22 16" stroke-linecap="round"/>
+<path d="M72 300 L130 262 L170 288 L222 214 L262 246 L310 170 L352 196 L440 122" fill="none" stroke="#F0F3F6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="440" cy="122" r="24" fill="#3DD68C"/>
+</svg>"""
 
 PAGE_CSS = f"""
 *{{box-sizing:border-box}}
-body{{margin:0;font:16px ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;color:{INK};
- background:linear-gradient(#DFF0FF 0,#DFF0FF 82%,#FFE9A8 82%) fixed}}
+body{{margin:0;font:16px Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;color:{INK};background:#F3F4F6}}
 .stage{{width:1280px;padding:36px 0 60px;display:flex;flex-direction:column;align-items:center;gap:16px}}
-.tag{{background:{YEL};color:{INK};font-weight:800;padding:6px 16px;border-radius:999px;font-size:17px;box-shadow:0 3px 0 #D9A400}}
+.tag{{background:#fff;color:{INK};font:600 14px ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:6px 14px;border-radius:4px;border:1px solid #DDE1E6}}
 .win{{width:1100px;border-radius:18px;overflow:hidden;background:#FAF9F5;box-shadow:0 22px 48px rgba(27,42,74,.25),0 0 0 1px rgba(0,0,0,.08)}}
 .bar{{height:44px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#F0EEE6;border-bottom:1px solid #E4E1D6;font:14px system-ui,sans-serif;color:#5E5A50}}
 .dot{{width:12px;height:12px;border-radius:50%}}
@@ -165,16 +150,16 @@ def page(label, inner, extra_css="", script=""):
 def cover(run):
     first = chat_answer(run["answer"]).split("\n")
     lead = [first[0]] + ["<ul>"] + [l for l in first if l.startswith("<li")][:3] + ["</ul>"]
-    css = f"""body{{width:1280px;height:800px;overflow:hidden;background:linear-gradient(#DFF0FF 0 80%,#FFE9A8 80%)}}
+    css = f"""body{{width:1280px;height:800px;overflow:hidden;background:#F3F4F6}}
 .wrap{{display:flex;gap:40px;padding:56px 56px;align-items:center}}
-.left{{width:460px}} h1{{font-size:66px;margin:18px 0 8px;letter-spacing:-1px}}
-.sub2{{font-size:26px;line-height:1.35;margin:0 0 24px}}
-.pill{{display:inline-block;background:#fff;border:3px solid {BLUE};border-radius:999px;padding:7px 15px;margin:0 8px 10px 0;font-weight:800;font-size:17px}}
+.left{{width:460px}} h1{{font-size:64px;margin:22px 0 8px;letter-spacing:-2px;font-weight:700}}
+.sub2{{font-size:25px;line-height:1.35;margin:0 0 24px;color:#2A313B}}
+.pill{{display:inline-block;background:#fff;border:1px solid #DDE1E6;border-radius:4px;padding:6px 12px;margin:0 8px 10px 0;font:600 14px ui-monospace,Menlo,monospace;letter-spacing:.03em;color:#2A313B}}
 .mini{{width:680px}} .mini .chat{{padding:24px 30px 20px;font-size:16px}}
-.foot{{position:absolute;left:56px;right:56px;bottom:50px;font-size:21px;font-weight:700;display:flex;justify-content:space-between}}"""
+.foot{{position:absolute;left:56px;right:56px;bottom:44px;padding-top:22px;border-top:1px solid #DDE1E6;font:500 15px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:#5E6673;display:flex;justify-content:space-between}}"""
     inner = f"""<div class="wrap"><div class="left">{LOGO.replace('width="512" height="512"', 'width="120" height="120"', 1)}
 <h1>PlaySafe</h1><p class="sub2">See how you could lose money trading, and the smallest change that stops it.</p>
-<span class="pill">SAFE / WARNING / DANGER</span><span class="pill">Real maths</span><span class="pill">Explained simply</span><span class="pill">No buy or sell calls</span></div>
+<span class="pill">SAFE / WARNING / DANGER</span><span class="pill">Real maths</span><span class="pill">Plain English</span><span class="pill">No buy or sell calls</span></div>
 <div class="win mini"><div class="bar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span>
 <span class="dot" style="background:#28C840"></span><span class="t">Claude &middot; with PlaySafe</span></div>
 <div class="chat"><div class="user">{html.escape(QUESTIONS["danger"])}</div><div class="ans">{"".join(lead)}</div></div></div></div>
