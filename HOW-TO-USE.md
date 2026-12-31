@@ -6,7 +6,7 @@ No coding needed. The fastest way takes 10 seconds.
 
 - It's an add-on for Claude, the AI chat app.
 - Once it's added, Claude gets better at one job: showing you how you could lose money trading, before you lose it.
-- It explains things in very simple words, with everyday examples like marbles and piggy banks.
+- It explains things in plain words, the way you would to a friend who has never traded.
 - It never tells you what to buy or sell. If it doesn't know something, it says so.
 
 ## Easiest way: paste one line

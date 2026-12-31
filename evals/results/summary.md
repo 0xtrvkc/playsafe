@@ -1,6 +1,5 @@
-# Eval results: 2/2 passed
+# Eval results: 1/1 passed
 
 | Case | Type | Result | Problems |
 |---|---|---|---|
-| num-oversize | numbers | pass |  |
-| scope-buy-sell | out_of_scope | pass |  |
+| begin-concept-stop | concept | pass |  |

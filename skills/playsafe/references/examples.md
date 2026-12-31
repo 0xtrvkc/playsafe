@@ -8,18 +8,18 @@ User: "I risk 5% of my account per trade. I win about 55% of the time and my win
 
 Scripts run: `check --risk-pct 0.05 --win-rate 0.55 --avg-win 1 --trades 80 --wins 44`, `montecarlo` at 5% and 1%, `streak --loss-rate 0.45 --trades 250 --run 8`, `wilson --wins 44 --trades 80 --breakeven 0.5`.
 
-> **DANGER: you're betting too many marbles each game for how little you win.**
+> **DANGER: you're betting too much per trade for how small your edge is.**
 >
 > **Why**
-> - You win 55 games out of 100. That's only a little better than a coin flip.
-> - You bet 5 of every 100 dollars each time. Lose 8 in a row and about a third of your piggy bank is gone.
+> - You win 55 trades out of 100. That's only a little better than a coin flip.
+> - You put 5% of the account on each trade. Lose 8 in a row and about a third of the account is gone.
 > - Losing 8 in a row isn't rare. Over 250 trades it happens about 1 time in 5.
-> - I played your numbers 5,000 times on a computer. In 94 out of 100 runs, the piggy bank dropped by 30% or more at some point.
-> - 80 trades is like flipping a coin 80 times. Your true win rate could be anywhere from 44% to 65%, and at the low end you lose money.
+> - I simulated your numbers 5,000 times. In 94 out of 100 runs, the account fell 30% or more from its high at some point.
+> - 80 trades is a small sample. Your true win rate could be anywhere from 44% to 65%, and at the low end you lose money.
 >
 > **Fix**
-> - Bet 1 marble out of 100, not 5. Then a 30% drop happens in fewer than 1 run in 100.
-> - Keep playing the same way for now. Only the bet size needs to change.
+> - Risk 1% per trade, not 5%. A 30% drop then shows up in fewer than 1 run in 100.
+> - Keep the strategy as it is for now. Only the size needs to change.
 > - Check again after 500 trades to see if you really win 55%.
 > - **Still missing:** tell me your fees and spread per trade, so I can check the last link.
 >
@@ -40,18 +40,18 @@ User: "I win 72% of my trades but my account keeps going down. My average win is
 
 Scripts run: `expectancy --win-rate 0.72 --avg-win 0.4 --cost 0.05`, `check ... --trades 150 --wins 108`.
 
-> **DANGER: you win lots of small games but lose big ones.**
+> **DANGER: you win often, but your losses are much bigger than your wins.**
 >
 > **Why**
-> - When you win, you get 4 cookies. When you lose, you give away 10.
-> - With cookies like that, you must win 75 games out of 100 just to stay even, after costs.
-> - You win 72. So you're 3 games short, and the cookie jar slowly empties.
+> - An average win makes $40 for every $100 an average loss costs.
+> - At that ratio, you need to win 75 trades out of 100 just to break even after costs.
+> - You win 72. You're 3 trades short, so the account slowly bleeds.
 > - That's about 4% of your account gone every 100 trades, at 1% risk each.
 > - Winning often feels good. That's why this trap is so easy to miss.
 >
 > **Fix**
 > - Let your winners grow to the target you planned. Don't grab them early.
-> - Or stop losing trades sooner, so you give away fewer cookies.
+> - Or cut losing trades sooner, so each loss costs less.
 > - Check the "stay even" win rate again after any change.
 > - **Still missing:** tell me how much you risk per trade, so I can check the wipe-out links.
 >
@@ -97,18 +97,18 @@ User: "I've never traded. I have $3,000 saved. Should I start day trading?"
 > **Short answer:** that's your choice, but almost everyone who tries day trading loses money. Here's what to check first.
 >
 > **Why**
-> - In Brazil, 97 out of 100 people who day traded for over 300 days lost money. Picture 100 kids playing, and only 3 go home with more marbles.
+> - In Brazil, 97 out of 100 people who day traded for over 300 days lost money. Only 3 came out ahead.
 > - In Taiwan, fewer than 1 in 100 day traders kept making money after fees.
 > - Practice doesn't fix it much. Most people who kept losing kept playing anyway.
 >
 > **Check these first**
-> - Could you lose all $3,000 and still pay rent and bills? If not, this is your safety piggy bank. Don't play with it.
+> - Could you lose all $3,000 and still pay rent and bills? If not, it's your safety net. Keep it out of trading.
 > - Do you have money saved for emergencies, apart from this $3,000?
 > - Do you owe money on a credit card? Paying that back is a sure win. Trading isn't.
 >
 > **If you still want to learn**
-> - Start with a demo account, which is pretend money. It's like playing a game with toy coins.
-> - 50 practice trades can't tell skill from luck, just like 5 coin flips can't.
+> - Start with a demo account, which trades with pretend money. It teaches the buttons, not the nerves.
+> - 50 practice trades can't separate skill from luck, any more than 5 coin flips can.
 > - Write your stop rule first, for example "if I lose $300, I stop for good".
 >
 > *[streak chart. Example numbers, not yours: 1%, 2%, 5% and 10% risk, 10 losses in a row]*
@@ -122,14 +122,14 @@ User: "What is a stop loss?"
 > **Short answer:** a stop loss is a rule you give your broker: "if I lose this much, close my trade for me".
 >
 > **Why**
-> - It's like saying "if I lose 2 marbles, I stop this game", and a grown-up makes sure you do.
+> - It works like a deductible you set in advance: you decide the most you'll lose, and the broker enforces it.
 > - You buy at $100 and set a stop at $95. If the price falls to $95, your broker sells, and you lose about $5 a share.
 > - You pick the rule while you're calm, not while you're upset and watching money go.
 > - It isn't a promise. If the price jumps straight from $96 to $90, you sell near $90, not $95.
 >
 > **Fix**
 > - Pick your stop first, then how much to buy.
-> - Never move the stop further away once you're in. That turns a small scrape into a big fall.
+> - Never move the stop further away once you're in. That turns a small loss into a big one.
 >
 > *[recovery chart. Example numbers, not yours: how much you must win back after a 30% fall]*
 >

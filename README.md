@@ -6,7 +6,7 @@
 
 สกิลสำหรับ Claude ที่บอกว่าคุณอาจเสียเงินจากการเทรดได้อย่างไร และอะไรคือสิ่งเล็กที่สุดที่ต้องแก้ ก่อนที่คุณจะเอาเงินจริงไปเสี่ยง
 
-- อธิบายง่ายจนเด็ก 5 ขวบเข้าใจ (ลูกแก้ว กระปุกออมสิน ปราสาททราย) และมีตัวเลขจริงให้ดูต่อสำหรับคนที่อยากรู้ลึก
+- อธิบายด้วยภาษาคนทั่วไป เหมือนคุยกับเพื่อนที่ไม่ได้อยู่วงการเทรด ใช้เงินและตัวเลขของคุณเอง และมีตัวเลขละเอียดให้ดูต่อสำหรับคนที่อยากรู้ลึก
 - ใช้ได้ทั้งคนที่ไม่เคยเทรดเลย และคนที่มีผลเทรดเป็นตารางยาวๆ
 - ไม่บอกว่าควรซื้อหรือขายอะไร เข้าตอนไหน หรือราคาจะไปทางไหน
 - ฟรี และเป็นโอเพนซอร์ส (MIT) ใช้ แชร์ หรือแก้ไขได้ตามสบาย
@@ -133,7 +133,7 @@ MIT ดู [LICENSE](LICENSE)
 
 A Claude skill that shows you how you could lose money trading, and the smallest change that stops it, before you risk real money.
 
-- It explains things so simply a five-year-old could follow (marbles, piggy banks, sandcastles), with the real math underneath for anyone who wants it.
+- It talks like a friend who knows the math, explaining to someone outside trading: plain words, your own money and numbers, and the full math underneath for anyone who wants it.
 - It works for people who have never traded, as well as for people with a spreadsheet of results.
 - It never tells you what to buy or sell, when to enter, or where price is going.
 - It's free and open source (MIT). Use it, share it, change it.
@@ -218,7 +218,7 @@ npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
 
 How to tell it's working:
 - The answer starts with **SAFE**, **WARNING**, **DANGER** or **Short answer**.
-- It explains with everyday pictures (marbles, piggy banks), then lists Why and Fix.
+- It explains in plain words with your own numbers, then lists Why and Fix.
 - It ends with "General education about risk, not financial advice."
 - In Claude you may also see a note that it used the PlaySafe skill.
 
@@ -281,7 +281,7 @@ Other trading skills help people find an edge. This one is only about not blowin
 
 The rules behind every answer:
 - A bold verdict, **SAFE**, **WARNING** or **DANGER**, when you give numbers. "Short answer" for concept questions.
-- Short bullets, tiny words, everyday pictures, and your own numbers. No emojis.
+- Short bullets, plain words, and your own numbers. No emojis.
 - "The numbers in detail" only when calculations ran or you ask why.
 - Every number comes from a tested calculator or a cited source.
 

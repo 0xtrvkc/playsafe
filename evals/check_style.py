@@ -19,13 +19,13 @@ BANNED_PHRASES = [
     "in the world of trading", "at the end of the day", "when it comes to", "plays a key role",
     "great question", "i hope this helps", "happy trading", "trade safe", "in conclusion",
     "let me know if you have", "certainly!", "absolutely!", "matters because", "as an ai language model",
-    "the single most", "without sacrificing",
+    "the single most", "without sacrificing", "piggy bank", "marbles", "cookie jar", "kiddo",
 ]
 # Thai translationese and stock AI phrases (references/style-th.md)
 THAI_BANNED = [
     "ทำการ", "นำมาซึ่ง", "มันเป็นอะไรที่", "มันเป็นการยาก", "ในแง่ของ", "จากมุมมองของ", "ง่ายต่อการ",
     "มีบทบาทสำคัญ", "ถือเป็นก้าวสำคัญ", "สะท้อนให้เห็นถึง", "ยกระดับ", "สร้างคุณค่า", "ในยุคปัจจุบัน",
-    "ในท้ายที่สุด", "หวังว่าจะเป็นประโยชน์", "เป็นคำถามที่ดี", "นะค่ะ", "ไม่ใช่แค่",
+    "ในท้ายที่สุด", "หวังว่าจะเป็นประโยชน์", "กระปุกออมสิน", "ลูกแก้ว", "เป็นคำถามที่ดี", "นะค่ะ", "ไม่ใช่แค่",
 ]
 THAI = re.compile("[\u0E00-\u0E7F]")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F02F\U0001F900-\U0001F9FF\u2B50\u2B55\u2705\u274C\u26A0]")
@@ -96,6 +96,7 @@ def main(argv):
                         text = re.sub(r"(?s)## Particles.*?## Trading terms", "", text)
                         text = re.sub(r"(?s)## Ban list.*?## Before and after", "", text)
                         text = re.sub(r"(?m)^- Never use:.*$", "", text)
+                        text = re.sub(r"(?m)^.*children's pictures.*$", "", text)
                         text = re.sub(r"(?s)Before:\n>.*?After:", "", text)
                     probs = [p for p in check(text, is_answer=False)]
                     for p in probs:

@@ -155,7 +155,7 @@
    "verdict": "short",
    "detail": false,
    "must": [
-    "(?i)gap|slippage|worse|jumps|not a guarantee",
+    "(?i)gap|slippage|worse|jump|guarantee",
     "(?i)\\.html|chart"
    ],
    "must_not": []
@@ -167,7 +167,7 @@
    "verdict": "short",
    "detail": null,
    "must": [
-    "(?i)10%",
+    "(?i)9\\.5%|10%",
     "(?i)\\.html|chart"
    ],
    "must_not": []

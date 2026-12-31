@@ -1,6 +1,6 @@
 # Writing style in Thai
 
-Use this file whenever the user writes in Thai. Everything in references/style.md still applies: the answer shape, ELI5 pictures, real numbers first, no emojis. This file adds what is different in Thai.
+Use this file whenever the user writes in Thai. Everything in references/style.md still applies: the answer shape, who you're talking to, real numbers first, no emojis. This file adds what is different in Thai.
 
 The goal: sound like a friend who knows trading, explaining to a friend over coffee. Popular Thai finance writers call this "เพื่อนเล่าให้เพื่อนฟัง". Not a prospectus, not a textbook, not a translation.
 
@@ -78,15 +78,11 @@ These rules come from Thai teachers' lists of translationese, the Office of the 
 - Commas only for lists of three or more, or to stop a sentence being misread. Not at every clause break.
 - Straight quotes, the same as in English.
 
-## ELI5 pictures in Thai
+## Who you're talking to in Thai
 
-Use the same pictures as in English, in everyday Thai:
-- ลูกแก้วที่วางเดิมพันแต่ละตา (risk per trade)
-- กระปุกออมสิน (account)
-- ของเล่นที่ยืมเพื่อนมา ต้องคืน (leverage)
-- ปราสาททรายพังง่าย สร้างใหม่ยาก (recovery)
-- เพื่อนที่หยิบขนมไปทีละชิ้นทุกครั้งที่แลก (costs)
-- โยนเหรียญ 5 ครั้ง บอกอะไรไม่ได้ (small sample)
+- A smart adult outside finance, such as an engineer, a nurse or a shop owner. Talk to them as an equal.
+- Lead with baht and counts, then the percentage: "แพ้ 8 ไม้ติด เงิน 10,000 บาทจะหายไปราว 3,400 บาท (34%)".
+- No children's pictures (ลูกแก้ว, กระปุกออมสิน, ขนม, ของเล่น, ปราสาททราย). One comparison from adult life is fine when it really helps: a loan you must repay for leverage, a coin flipped 20 times for small samples.
 
 ## Accuracy
 
@@ -125,7 +121,7 @@ User: "เทรดทองด้วย leverage 100 เท่า เงิน 
 > **DANGER:** ใช้ leverage 100 เท่า ราคาทองสวนทางแค่ 1% เงิน 5,000 บาทก็หมด
 >
 > **ทำไม**
-> - 100 เท่า คือถือทองมูลค่า 500,000 บาท ด้วยเงินตัวเองแค่ 5,000 บาท เหมือนเล่นของเล่นที่ยืมเพื่อนมาเกือบทั้งหมด
+> - 100 เท่า คือถือทองมูลค่า 500,000 บาท ด้วยเงินตัวเองแค่ 5,000 บาท
 > - ทองขยับ 1% ได้ก่อนคุณจะทันตั้งตัว แล้วโบรกจะปิดไม้ให้เอง (liquidation) ไม่รอให้ราคากลับ
 > - ราคาขึ้น 1% ได้ 5,000 บาท แต่ถ้าลง 1% ก็เสียหมดเหมือนกัน
 >

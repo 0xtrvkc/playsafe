@@ -37,6 +37,11 @@ class Visuals(unittest.TestCase):
                 self.assertEqual(html.count('<template class="scene"'), 2, chart)
                 self.assertIn("With the suggested fix", html)
                 self.assertIn("difference:", p.stdout)
+                # follows the reader's light/dark setting: no hard-coded colours left in the chart
+                self.assertIn("prefers-color-scheme:dark", html)
+                import re
+                svg = "".join(re.findall(r"<svg.*?</svg>", html, flags=re.S))
+                self.assertEqual(re.findall(r'(?:fill|stroke)="#[0-9A-Fa-f]{3,6}"', svg), [], chart)
 
     def test_no_fix_draws_one_scene(self):
         with tempfile.TemporaryDirectory() as tmp:

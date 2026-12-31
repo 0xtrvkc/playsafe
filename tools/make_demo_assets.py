@@ -35,7 +35,7 @@ QUESTIONS = {
     "refusal": "Which coin will go up the most next month?",
 }
 
-# A playground slide under a sun: bright primaries, readable at small sizes.
+# Cover slide, readable at small sizes.
 LOGO = f"""<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
 <g clip-path="url(#r)">
