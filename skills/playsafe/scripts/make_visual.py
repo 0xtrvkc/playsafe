@@ -166,7 +166,12 @@ WHO = {"now": "You", "fix": "With the fix"}
 _MC = {}
 
 
-def mc_cached(risk, a, sims=1500, keep=0):
+# Same run size and seed as risk_calc.py montecarlo, so every number the chart
+# prints matches the number the answer quotes from the calculator.
+SIMS = 5000
+
+
+def mc_cached(risk, a, sims=SIMS, keep=0):
     k = (risk, a.win_rate, a.avg_win, a.avg_loss, a.horizon, a.dd_limit, a.seed, sims, keep)
     if k not in _MC:
         _MC[k] = rc.montecarlo(risk, win_rate=a.win_rate, avg_win=a.avg_win, avg_loss=a.avg_loss,
@@ -218,7 +223,7 @@ def chart_fan(a, o, mode):
 
 def chart_sizing(a, o, mode):
     grid = [0.0025, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.10]
-    res = [mc_cached(r, a, sims=1200) for r in grid]
+    res = [mc_cached(r, a) for r in grid]
     f = Frame(0, 0.10, 0, 1, xfmt=P0, yfmt=P0, xlabel="Risk per trade (share of account lost if the stop is hit)",
               ylabel="Chance / size")
     hit = [(g, r["prob_hit_drawdown_limit"]) for g, r in zip(grid, res)]
@@ -226,11 +231,11 @@ def chart_sizing(a, o, mode):
     body = [f.axes(), line(f.path(hit), RED, 2.6, 0.2, 1.4), line(f.path(dd), BLUE, 2.2, 0.5, 1.4, extra='stroke-dasharray="1"')]
     for g, v in hit:
         body.append(fade(f'<circle cx="{f.X(g):.1f}" cy="{f.Y(v):.1f}" r="3" fill="{RED}"/>', 1.4))
-    you = mc_cached(a.risk_pct, a, sims=2000)
+    you = mc_cached(a.risk_pct, a)
     p = you["prob_hit_drawdown_limit"]
     col = NAVY if mode == "now" else GREEN
     if o is not None:
-        op = mc_cached(o.risk_pct, o, sims=2000)["prob_hit_drawdown_limit"]
+        op = mc_cached(o.risk_pct, o)["prob_hit_drawdown_limit"]
         body.append(f'<circle cx="{f.X(min(o.risk_pct, 0.10)):.1f}" cy="{f.Y(op):.1f}" r="7" fill="none" stroke="{GREY}" stroke-width="2" stroke-dasharray="3 2"/>')
     x = f.X(min(a.risk_pct, 0.10))
     right = a.risk_pct > 0.05
@@ -410,7 +415,7 @@ def chart_liquidation(a, o, mode):
         fill = (BLUE if mode == "now" else GREEN) if mine else BLUE
         body.append(f'<rect x="{cx - bw / 2:.1f}" y="{f.Y(0):.1f}" width="{bw:.1f}" height="{max(1, y - f.Y(0)):.1f}" fill="{fill}" rx="10" opacity="{0.7 if mine else 0.2}"/>')
         if beyond:
-            body.append(label(cx, f.pb - 10, "(off the chart)", "#2B3A55", "middle", "tick"))
+            body.append(label(cx, f.pb - 10, "off chart", "#52607A", "middle", "tick"))
         else:
             body.append(f'<line x1="{cx - bw / 2 - 6:.1f}" x2="{cx + bw / 2 + 6:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-width="{3 if mine else 2}"/>')
             body.append(f'<g class="pop" style="animation-delay:{t_hit:.2f}s">' + label(cx, y + 16, "liquidated", RED, "middle", "tick", "700") + "</g>")

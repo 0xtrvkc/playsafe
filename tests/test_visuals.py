@@ -121,5 +121,26 @@ class Visuals(unittest.TestCase):
                 self.assertNotIn('role="tab"', fh.read())
 
 
+class SameNumbers(unittest.TestCase):
+    def test_chart_matches_calculator(self):
+        # the chart must quote the same Monte Carlo odds as risk_calc.py, or the answer and chart disagree
+        import json
+        import re
+        calc = os.path.join(os.path.dirname(SCRIPT), "risk_calc.py")
+        args = ["--risk-pct", "0.05", "--win-rate", "0.55", "--avg-win", "1"]
+        p = subprocess.run([sys.executable, calc, "montecarlo", *args, "--json"], capture_output=True, text=True)
+        if p.returncode != 0 or not p.stdout.strip().startswith("{"):
+            p = subprocess.run([sys.executable, calc, "montecarlo", *args], capture_output=True, text=True)
+            prob = float(re.search(r"prob_hit_drawdown_limit: ([\d.]+)", p.stdout).group(1))
+        else:
+            prob = json.loads(p.stdout)["prob_hit_drawdown_limit"]
+        want = f"{prob * 100:.0f} in 100"
+        with tempfile.TemporaryDirectory() as tmp:
+            for chart in ("fan", "sizing"):
+                out = os.path.join(tmp, chart + ".html")
+                q = subprocess.run([sys.executable, SCRIPT, chart, *args, "--no-fix", "--out", out], capture_output=True, text=True)
+                self.assertIn(want, q.stdout, chart)
+
+
 if __name__ == "__main__":
     unittest.main()
