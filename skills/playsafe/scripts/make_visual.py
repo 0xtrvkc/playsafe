@@ -206,9 +206,11 @@ def chart_fan(a, o, mode):
     up = [(t, b3) for t, b1, b2, b3 in band]
     dn = [(t, b1) for t, b1, b2, b3 in reversed(band)]
     body.append(fade(f'<path d="{f.path(up)} L{f.path(dn)[1:]} Z" fill="{col}" opacity=".13"/>', 2.6))
-    for i, pth in enumerate(paths[:50]):
-        pts = [(t, v) for t, v in enumerate(pth) if t % 2 == 0 or t == len(pth) - 1]
-        body.append(line(f.path(pts), col, 1, delay=0.045 * i, dur=1.6, extra='opacity=".16"'))
+    step = max(1, a.horizon // 60)
+    for i, pth in enumerate(paths[:40]):
+        pts = [(t, v) for t, v in enumerate(pth) if t % step == 0 or t == len(pth) - 1]
+        d = "M" + " L".join(f"{f.X(x):.0f},{f.Y(y):.0f}" for x, y in pts)  # whole pixels: thin lines, half the bytes
+        body.append(line(d, col, 1, delay=0.055 * i, dur=1.6, extra='opacity=".18"'))
     body.append(line(f.path([(b[0], b[2]) for b in band]), NAVY, 2.8, delay=2.6, dur=1.1))
     y = f.Y(1 - a.dd_limit)
     body.append(f'<line x1="{f.pl}" x2="{f.pr}" y1="{y:.1f}" y2="{y:.1f}" stroke="{RED}" stroke-dasharray="6 4" stroke-width="1.6"/></g>')
@@ -954,7 +956,7 @@ def render(tabs, chain=None, links=None):
                  f'<span class="v fix" id="kv1">{esc(k1[1]) if k1 else ""}</span></div>')
     if chain:
         ctpl = "".join(f'<template class="chain">{chain_html(chain, i)}</template>' for i in range(2 if two else 1))
-        ch = f'<div id="chain">{chain_html(chain, 0)}</div>{ctpl}'
+        ch = f'<div id="chain"></div>{ctpl}'
     # link number -> tab, and each tab's colour in each scene
     lt, tabst = {}, []
     for ti, (tc, sc, _) in enumerate(tabs):
@@ -987,7 +989,7 @@ def render(tabs, chain=None, links=None):
 {ch}
 {tabbar}
 <div class="cap" id="cap">{esc(c)}</div><div class="sub" id="sub">{esc(s)}</div>
-<div id="stage"><svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(c)}">{themed(b)}</svg></div>{"".join(tpls)}
+<div id="stage"></div>{"".join(tpls)}
 <div class="ft">playsafe. General education about risk, not financial advice. Simulated from the numbers given; real results vary.</div>
 </div><script type="application/json" id="data">{data}</script><script>{JS}</script></body></html>
 """

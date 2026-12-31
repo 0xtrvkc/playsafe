@@ -136,6 +136,10 @@ Rules for the shape:
 
 Worked examples are in references/examples.md. Read them before the first answer in a conversation.
 
+Before you send a SAFE, WARNING or DANGER answer, check:
+- You ran `make_visual.py` with `--chain`, and shared the file it wrote.
+- The chain counts it printed match your verdict, and your Still missing bullet matches its `missing` line.
+
 ## Step 3: write like a person
 
 Full rules and the ban list are in references/style.md. The short version:
@@ -236,9 +240,16 @@ Picking inputs:
 - If they gave none (a concept or first-timer question), use simple example numbers and say so in one line: "Example numbers, not yours: 1% vs 5% risk." Good defaults: `fan --risk-pct 0.05 --fix-risk 0.01 --win-rate 0.5 --avg-win 1.2`, `streak --risk-pct 0.05 --fix-risk 0.01 --run 10 --loss-rate 0.5 --trades 200`, `liquidation --leverage 10 --fix-leverage 2 --daily-move 0.03`, `recovery --loss-pct 0.3 --fix-loss-pct 0.1`.
 - Never-traded questions: `fan` or `streak` with example numbers shows how fast money can go.
 
+Running it:
+- The scripts sit in this skill's own folder, next to this SKILL.md. Run them by full path, for example `python3 /mnt/skills/user/playsafe/scripts/make_visual.py ...` on claude.ai. If that path is wrong, find it once with `find / -name make_visual.py -path "*playsafe*" 2>/dev/null | head -1`.
+- Write the chart and the chain JSON with a short command; never type a chart's HTML yourself.
+
 Showing it:
-- In claude.ai, show the HTML as an artifact. In Claude Code, write the file and tell the user to open it.
-- If you can't run code, skip the chart and say in one line that charts need code execution turned on.
+- On claude.ai (or any app with an outputs folder), write the chart straight into the outputs folder, for example `--out /mnt/user-data/outputs/risk-check.html`, then share that file with the user (with the file-sharing tool if you have one, such as present_files). The app shows it as a file they can open and play with.
+- Never copy the chart's HTML into an artifact or into the chat. The file is far too long to re-type, and a re-typed copy would not match the calculator.
+- In Claude Code, write the file in the working folder and tell the user to open it.
+- If you can't run code, skip the chart and say in one line: "Charts need code execution: turn on Code execution and file creation in Settings, then Capabilities."
+
 - Introduce the chart in at most two short sentences in total, including any "Example numbers, not yours" note. Put assumptions (fees, margin, direction) in "The numbers in detail" or leave them to the chart caption.
 - Use the printed caption under the chart. The answer must still make sense without the chart.
 

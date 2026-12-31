@@ -1,5 +1,8 @@
-# Eval results: 1/1 passed
+# Eval results: 4/4 passed
 
 | Case | Type | Result | Problems |
 |---|---|---|---|
-| begin-concept-stop | concept | pass |  |
+| num-oversize | numbers | pass |  |
+| num-leverage | numbers | pass |  |
+| begin-leverage | concept | pass |  |
+| th-begin-leverage | beginner | pass |  |

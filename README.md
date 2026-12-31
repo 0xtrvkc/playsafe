@@ -90,6 +90,7 @@ npx skills add https://github.com/0xtrvkc/playsafe --skill playsafe
 
 ถ้ามันไม่ทำงาน:
 - เช็กว่าเปิด PlaySafe อยู่: ใน Claude ดูที่ Plugins (หรือ Customize แล้ว Skills)
+- ไม่มีกราฟหรือห่วงโซ่? ไปที่ Settings แล้ว Capabilities เช็กว่าเปิด "Code execution and file creation" อยู่ (บางบัญชีปิดไว้) แล้วเปิดแชตใหม่
 - เปิดแชตใหม่ แล้วพิมพ์ "use PlaySafe" ต่อท้ายคำถาม
 
 ## PlaySafe ช่วยอะไรได้บ้าง
@@ -224,6 +225,7 @@ How to tell it's working:
 
 If it doesn't switch on:
 - Check PlaySafe is turned on: in Claude, look under Plugins (or Customize, then Skills).
+- No chart or safety chain? In Settings, then Capabilities, check that "Code execution and file creation" is on (some accounts have it off), then start a new chat.
 - Start a new chat and add "use PlaySafe" to your question.
 
 What the answer means, and more tips: [HOW-TO-USE.md](HOW-TO-USE.md#step-3-ask-it-something).
